@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Catalog Administration | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link active"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Product Catalog & Pricing Administration</h1>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="openAddProductModal()" class="btn btn-primary btn-sm">+ Add New Product</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Filter bar -->
+        <div class="card" style="margin-bottom:24px; padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <label class="form-label" style="margin:0;">Filter Canteen:</label>
+              <select id="catalog-canteen-filter" class="form-control" style="width:240px;" onchange="loadCatalog()">
+                <option value="">All 12 Canteens</option>
+              </select>
+            </div>
+            <div>
+              <input type="text" id="catalog-search" class="form-control" placeholder="Search product name..." oninput="filterCatalogSearch()" style="width:240px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="table-container">
+          <div class="table-header-bar">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Campus Menu Directory</h3>
+            <span class="badge badge-purple" id="catalog-count-badge">89 Products</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Canteen</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Prep Time</th>
+                <th>Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body">
+              <tr><td colspan="8" class="text-center text-muted" style="padding:30px;">Loading catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="add-product-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:580px;">
+      <div class="modal-header">
+        <h3 class="modal-title">➕ Add New Product to Menu</h3>
+        <button onclick="closeAddProductModal()" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Canteen Outlet *</label>
+            <select id="add-prod-canteen" class="form-control" required>
+              <option value="">Select Canteen...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="add-prod-category" class="form-control" required>
+              <option value="">Select Category...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input type="text" id="add-prod-name" class="form-control" placeholder="e.g. Masala Dosa, Crispy Veg Burger" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Selling Price (INR) *</label>
+            <input type="number" id="add-prod-price" class="form-control" step="1" min="1" placeholder="45" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount Price (INR, Optional)</label>
+            <input type="number" id="add-prod-discount" class="form-control" step="1" min="1" placeholder="40" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Initial Stock *</label>
+            <input type="number" id="add-prod-stock" class="form-control" value="40" min="0" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prep Time (Mins)</label>
+            <input type="number" id="add-prod-prep" class="form-control" value="10" min="1" max="60" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dietary Type *</label>
+            <select id="add-prod-veg" class="form-control">
+              <option value="1">🟢 Pure Veg</option>
+              <option value="0">🔴 Non-Veg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Item Description</label>
+          <textarea id="add-prod-desc" class="form-control" rows="2" placeholder="Freshly prepared with sambar & chutney..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Food Photograph (URL or Upload)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="add-prod-img" class="form-control" placeholder="/images/food/dosa.jpg or upload below" style="flex:1;" />
+          </div>
+          <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+            <input type="file" id="add-prod-file" accept="image/*" class="form-control" style="font-size:0.8rem; padding:4px 8px;" onchange="handleImageUpload(this, 'add-prod-img')" />
+            <span id="add-prod-file-status" style="font-size:0.8rem; color:var(--rec-text-muted);">Optional upload</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeAddProductModal()" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="add-prod-submit-btn" onclick="submitAddProduct()" class="btn btn-primary btn-sm">➕ Add Product to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Product Modal -->
+  <div id="edit-product-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Product Details</h3>
+        <button onclick="document.getElementById('edit-product-modal').classList.remove('active')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-prod-id" />
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" id="edit-prod-name" class="form-control" required />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Price (INR)</label>
+            <input type="number" id="edit-prod-price" class="form-control" step="0.5" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount Price (INR, Optional)</label>
+            <input type="number" id="edit-prod-discount" class="form-control" step="0.5" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="edit-prod-desc" class="form-control" rows="2"></textarea>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Est. Preparation Minutes</label>
+            <input type="number" id="edit-prod-prep" class="form-control" min="1" max="60" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image Path / URL</label>
+            <input type="text" id="edit-prod-img" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="edit-prod-active" />
+            <span style="font-weight:600;">Product is Active & Available for Ordering</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="document.getElementById('edit-product-modal').classList.remove('active')" class="btn btn-secondary btn-sm">Cancel</button>
+        <button onclick="submitProductEdit()" class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    let allCatalog = [];
+    let cachedCanteens = [];
+    let cachedCategories = [];
+
+    async function loadCatalog() {
+      const canteenId = document.getElementById('catalog-canteen-filter').value;
+      const res = await API.get('/api/admin/products');
+      if (res.success && res.products) {
+        allCatalog = res.products;
+        renderCatalogTable(canteenId ? allCatalog.filter(p => p.canteen_id == canteenId) : allCatalog);
+      }
+    }
+
+    function renderCatalogTable(products) {
+      const tbody = document.getElementById('catalog-table-body');
+      document.getElementById('catalog-count-badge').textContent = `${products.length} Products`;
+      tbody.innerHTML = products.map(p => `
+        <tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${p.image_url || '/images/food/default.jpg'}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;" onerror="this.src='/images/food/default.jpg'" />
+              <div>
+                <strong>${p.name}</strong>
+                <div style="font-size:0.75rem; color:var(--rec-text-muted);">${p.is_veg ? '🟢 Pure Veg' : '🔴 Non-Veg'}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-purple">${p.canteen_name}</span></td>
+          <td>${p.category_name || '--'}</td>
+          <td><strong>${formatINR(p.price)}</strong></td>
+          <td>${p.discount_price ? `<span style="color:#10B981; font-weight:700;">${formatINR(p.discount_price)}</span>` : '--'}</td>
+          <td>⏱️ ${p.prep_time_minutes}m</td>
+          <td>
+            <span class="badge ${p.is_active ? 'badge-success' : 'badge-danger'}">
+              ${p.is_active ? 'Active' : 'Disabled'}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button onclick='openEditModal(${JSON.stringify(p).replace(/'/g, "&apos;")})' class="btn btn-secondary btn-sm" title="Edit Product">
+                ✏️ Edit
+              </button>
+              <button onclick="deleteProduct(${p.id}, '${p.name.replace(/'/g, "\\'")}')" class="btn btn-outline btn-sm" style="color:#DC2626; border-color:#FCA5A5;" title="Delete Product">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterCatalogSearch() {
+      const q = document.getElementById('catalog-search').value.toLowerCase().trim();
+      const filtered = allCatalog.filter(p => p.name.toLowerCase().includes(q) || (p.canteen_name && p.canteen_name.toLowerCase().includes(q)));
+      renderCatalogTable(filtered);
+    }
+
+    function openAddProductModal() {
+      const filterCanteen = document.getElementById('catalog-canteen-filter').value;
+      if (filterCanteen) {
+        document.getElementById('add-prod-canteen').value = filterCanteen;
+      }
+      document.getElementById('add-product-modal').classList.add('active');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('add-product-modal').classList.remove('active');
+    }
+
+    async function handleImageUpload(inputEl, targetInputId) {
+      if (!inputEl.files || inputEl.files.length === 0) return;
+      const file = inputEl.files[0];
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const statusEl = document.getElementById('add-prod-file-status');
+      if (statusEl) statusEl.textContent = 'Uploading...';
+
+      try {
+        const res = await fetch('/api/admin/products/upload-image', {
+          method: 'POST',
+          body: formData,
+          credentials: 'same-origin'
+        });
+        const data = await res.json();
+        if (data.success && data.image_url) {
+          document.getElementById(targetInputId).value = data.image_url;
+          if (statusEl) statusEl.textContent = '✅ Uploaded!';
+          showToast('Image uploaded successfully!', 'success');
+        } else {
+          showToast(data.error || 'Image upload failed.', 'error');
+          if (statusEl) statusEl.textContent = 'Upload failed';
+        }
+      } catch (err) {
+        showToast('Image upload failed: ' + err.message, 'error');
+        if (statusEl) statusEl.textContent = 'Upload error';
+      }
+    }
+
+    async function submitAddProduct() {
+      const canteenId = document.getElementById('add-prod-canteen').value;
+      const categoryId = document.getElementById('add-prod-category').value;
+      const name = document.getElementById('add-prod-name').value.trim();
+      const priceVal = document.getElementById('add-prod-price').value;
+      const discountVal = document.getElementById('add-prod-discount').value;
+      const stockVal = document.getElementById('add-prod-stock').value;
+      const prepVal = document.getElementById('add-prod-prep').value;
+      const isVeg = document.getElementById('add-prod-veg').value === '1';
+      const desc = document.getElementById('add-prod-desc').value.trim();
+      let img = document.getElementById('add-prod-img').value.trim();
+
+      if (!canteenId) {
+        showToast('Please select a canteen outlet.', 'warning');
+        return;
+      }
+      if (!name) {
+        showToast('Please enter a product name.', 'warning');
+        return;
+      }
+      const price = parseFloat(priceVal);
+      if (isNaN(price) || price <= 0) {
+        showToast('Please enter a valid price greater than 0.', 'warning');
+        return;
+      }
+
+      if (!img) {
+        img = isVeg ? '/images/food/ghee_roast_masala_dosa.jpg' : '/images/food/chicken-biryani.jpg';
+      }
+
+      const submitBtn = document.getElementById('add-prod-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding Product...';
+
+      try {
+        const payload = {
+          canteen_id: parseInt(canteenId, 10),
+          category_id: categoryId ? parseInt(categoryId, 10) : null,
+          name: name,
+          price: price,
+          discount_price: discountVal ? parseFloat(discountVal) : null,
+          stock: parseInt(stockVal || 40, 10),
+          prep_time_minutes: parseInt(prepVal || 10, 10),
+          is_veg: isVeg,
+          description: desc,
+          image_url: img
+        };
+
+        const res = await API.post('/api/admin/products', payload);
+        if (res.success) {
+          showToast(`🎉 "${name}" added to menu successfully!`, 'success');
+          closeAddProductModal();
+          // Reset fields
+          document.getElementById('add-prod-name').value = '';
+          document.getElementById('add-prod-price').value = '';
+          document.getElementById('add-prod-discount').value = '';
+          document.getElementById('add-prod-desc').value = '';
+          document.getElementById('add-prod-img').value = '';
+          loadCatalog();
+        } else {
+          showToast(res.error || 'Failed to add product.', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'Error creating product.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '➕ Add Product to Menu';
+      }
+    }
+
+    async function deleteProduct(productId, productName) {
+      if (!confirm(`Are you sure you want to delete "${productName}" from the catalog? This will remove it from the menu.`)) {
+        return;
+      }
+
+      try {
+        const res = await API.delete(`/api/admin/products/${productId}`);
+        if (res.success) {
+          showToast(`🗑️ "${productName}" deleted from catalog.`, 'success');
+          loadCatalog();
+        } else {
+          showToast(res.error || 'Failed to delete product.', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'Error deleting product.', 'error');
+      }
+    }
+
+    function openEditModal(prod) {
+      document.getElementById('edit-prod-id').value = prod.id;
+      document.getElementById('edit-prod-name').value = prod.name;
+      document.getElementById('edit-prod-price').value = prod.price;
+      document.getElementById('edit-prod-discount').value = prod.discount_price || '';
+      document.getElementById('edit-prod-desc').value = prod.description || '';
+      document.getElementById('edit-prod-prep').value = prod.prep_time_minutes || 10;
+      document.getElementById('edit-prod-img').value = prod.image_url || '';
+      document.getElementById('edit-prod-active').checked = prod.is_active;
+
+      document.getElementById('edit-product-modal').classList.add('active');
+    }
+
+    async function submitProductEdit() {
+      const data = {
+        id: parseInt(document.getElementById('edit-prod-id').value, 10),
+        name: document.getElementById('edit-prod-name').value.trim(),
+        price: parseFloat(document.getElementById('edit-prod-price').value),
+        discount_price: document.getElementById('edit-prod-discount').value ? parseFloat(document.getElementById('edit-prod-discount').value) : null,
+        description: document.getElementById('edit-prod-desc').value.trim(),
+        prep_time_minutes: parseInt(document.getElementById('edit-prod-prep').value, 10),
+        image_url: document.getElementById('edit-prod-img').value.trim(),
+        is_active: document.getElementById('edit-prod-active').checked
+      };
+
+      try {
+        const res = await API.put('/api/admin/products', data);
+        if (res.success) {
+          showToast('Product updated successfully!', 'success');
+          document.getElementById('edit-product-modal').classList.remove('active');
+          loadCatalog();
+        }
+      } catch (err) {
+        showToast(err.message || 'Error updating product.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+
+      // Populate canteen selects
+      const cantRes = await API.get('/api/admin/canteens');
+      if (cantRes.success && cantRes.canteens) {
+        cachedCanteens = cantRes.canteens;
+        const filterSel = document.getElementById('catalog-canteen-filter');
+        filterSel.innerHTML = `<option value="">All 12 Canteens</option>` + cachedCanteens.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+        const modalCantSel = document.getElementById('add-prod-canteen');
+        modalCantSel.innerHTML = `<option value="">Select Canteen...</option>` + cachedCanteens.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      }
+
+      // Populate categories select
+      const catRes = await API.get('/api/categories');
+      if (catRes.success && catRes.categories) {
+        cachedCategories = catRes.categories;
+        const modalCatSel = document.getElementById('add-prod-category');
+        modalCatSel.innerHTML = `<option value="">Select Category...</option>` + cachedCategories.map(c => `<option value="${c.id}">${c.icon ? c.icon + ' ' : ''}${c.name}</option>`).join('');
+      }
+
+      loadCatalog();
+    });
+  </script>
+</body>
+</html>

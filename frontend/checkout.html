@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Payment Checkout & Queue Pass | REC Canteen Connect</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/student.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <style>
+    /* Checkout Layout & QR Styling */
+    .checkout-wrapper {
+      max-width: 960px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+    .checkout-stepper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #EDE9FE;
+      color: #6D28D9;
+      border: 1px solid #DDD6FE;
+    }
+    .step-pill.active {
+      background: #6D28D9;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3);
+    }
+    .step-pill.completed {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #A7F3D0;
+    }
+    .stepper-arrow {
+      color: #9CA3AF;
+      font-weight: 700;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Centered QR Payment Card */
+    .qr-payment-card {
+      background: #FFFFFF;
+      border: 2px solid #E9D5FF;
+      border-radius: var(--radius-lg, 16px);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(109, 40, 217, 0.08);
+      text-align: center;
+      position: relative;
+    }
+
+    .qr-frame-outer {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      aspect-ratio: 1 / 1;
+      margin: 14px auto;
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2.5px solid #6D28D9;
+      box-shadow: 0 8px 24px rgba(109, 40, 217, 0.14);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-image-display {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+      image-rendering: crisp-edges;
+    }
+
+    /* Animated Scanning Glow Line across QR card frame */
+    .qr-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(245, 196, 81, 0) 0%, #F5C451 50%, rgba(245, 196, 81, 0) 100%);
+      box-shadow: 0 0 12px #F5C451, 0 0 20px rgba(245, 196, 81, 0.7);
+      animation: qrLaserScan 2.4s infinite ease-in-out alternate;
+      z-index: 5;
+      pointer-events: none;
+    }
+    @keyframes qrLaserScan {
+      0% { top: 8%; opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { top: 92%; opacity: 0.3; }
+    }
+
+    /* High-tech Corner Brackets */
+    .qr-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #F5C451;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .qr-corner-tl { top: 6px; left: 6px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+    .qr-corner-tr { top: 6px; right: 6px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+    .qr-corner-bl { bottom: 6px; left: 6px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+    .qr-corner-br { bottom: 6px; right: 6px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+    /* Status Pill */
+    .status-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+    .status-ready {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #FCD34D;
+    }
+    .status-processing {
+      background: #EDE9FE;
+      color: #5B21B6;
+      border: 1.5px solid #C4B5FD;
+    }
+    .status-success {
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1.5px solid #6EE7B7;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.4; }
+    }
+
+    /* Modal Verification Overlay */
+    .processing-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(33, 27, 45, 0.7);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .processing-modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .processing-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 36px 32px;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 2px solid #8B5CF6;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .processing-modal-overlay.active .processing-card {
+      transform: scale(1);
+    }
+    .spinner-ring {
+      width: 60px;
+      height: 60px;
+      border: 5px solid #EDE9FE;
+      border-top-color: #6D28D9;
+      border-radius: 50%;
+      animation: spinRing 0.9s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Site Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <img src="/images/rec-logo.png" alt="Rajalakshmi Engineering College" class="brand-logo" />
+      </a>
+      <a href="/cart" class="btn btn-outline btn-sm">&larr; Return to Cart</a>
+    </div>
+  </header>
+
+  <main class="checkout-wrapper">
+
+    <!-- Progress Stepper -->
+    <div class="checkout-stepper">
+      <div class="step-pill completed">
+        <span>✓</span> <span>1. Cart Review</span>
+      </div>
+      <span class="stepper-arrow">&rarr;</span>
+      <div class="step-pill active">
+        <span>⚡</span> <span>2. QR Checkout & Payment</span>
+      </div>
+      <span class="stepper-arrow">&rarr;</span>
+      <div class="step-pill">
+        <span>🎫</span> <span>3. Digital Receipt</span>
+      </div>
+    </div>
+
+    <div class="checkout-grid">
+
+      <!-- Left Column: Order Summary Review -->
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:1.2rem; font-weight:800; color:var(--rec-primary);">Order Summary</h3>
+            <span class="badge badge-purple" id="checkout-items-count">0 Items</span>
+          </div>
+
+          <div id="checkout-canteen-name" style="font-size:0.92rem; font-weight:800; color:#4C1D95; background:#F5F3FF; padding:8px 12px; border-radius:8px; margin-bottom:14px;">
+            Loading canteen...
+          </div>
+
+          <div id="checkout-items-list" style="margin-bottom:16px;"></div>
+
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label" for="pickup-notes-input">Pickup Notes / Kitchen Dietary Requests</label>
+            <input type="text" id="pickup-notes-input" class="form-control" placeholder="e.g. Less spicy, pack sambar separately, extra tissues" />
+          </div>
+
+          <!-- Price Calculation -->
+          <div style="padding-top:16px; border-top:1.5px solid var(--rec-border); margin-top:16px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.92rem; color:var(--rec-text-secondary);">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal">₹0.00</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.92rem; color:var(--rec-text-secondary);">
+              <span>Campus Digital Service Fee</span>
+              <span style="color:#10B981; font-weight:700;">FREE (₹0.00)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:10px; border-top:1.5px dashed var(--rec-border); font-size:1.35rem; font-weight:900; color:var(--rec-primary);">
+              <span>Total Payable</span>
+              <span id="checkout-total">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Static FamApp UPI Payment Flow -->
+      <div>
+        <div class="qr-payment-card">
+
+          <div style="font-size:0.8rem; font-weight:800; color:#B45309; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+            RAJALAKSHMI ENGINEERING COLLEGE
+          </div>
+          <h2 style="font-size:1.35rem; font-weight:900; color:var(--rec-primary); margin-bottom:14px;">
+            Scan &amp; Pay with Campus UPI
+          </h2>
+
+          <!-- Centered Scannable Standalone QR Frame -->
+          <div class="qr-frame-outer">
+            <img id="checkout-qr-img" src="/images/payment/bharath_famapp_upi_qr.png" alt="Campus UPI QR Code" class="qr-image-display" />
+          </div>
+
+          <!-- Payee Details -->
+          <div style="margin-top: 6px; font-size: 1.05rem; font-weight: 800; color: #2E1065;">Payee: Bharath S</div>
+          <div style="font-size: 0.9rem; color: #6D28D9; font-weight: 700; margin-top: 4px; margin-bottom: 14px;">
+            UPI ID: <span style="font-family: monospace; background: #F3E8FF; padding: 3px 10px; border-radius: 6px; border: 1px solid #DDD6FE;">9962836947@fam</span>
+          </div>
+
+          <!-- Exact Checkout Amount Highlight Box -->
+          <div style="background: #F5F3FF; border: 2px solid #C4B5FD; border-radius: 12px; padding: 14px; margin: 10px 0 18px;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: #6D28D9; text-transform: uppercase; letter-spacing: 0.5px;">Exact Amount Payable</div>
+            <div style="font-size: 1.95rem; font-weight: 900; color: #4C1D95;" id="qr-total-display">₹0.00</div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-complete-payment" class="btn btn-primary btn-lg" onclick="handleUpiPaymentSubmit()" style="width: 100%; font-weight: 900; font-size: 1.05rem; padding: 14px 20px; box-shadow: 0 4px 14px rgba(94, 23, 140, 0.35);">
+              ✓ I Have Completed Payment
+            </button>
+            <a href="/cart" class="btn btn-outline btn-sm" style="color: var(--rec-text-secondary);">
+              &larr; Return to Cart to modify items
+            </a>
+          </div>
+
+          <!-- Presentation Evaluation Demo Mode (Optional Instant Flow) -->
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rec-border); text-align: center;">
+            <button id="btn-demo-eval" class="btn btn-outline btn-sm" onclick="handleDemoPaymentClick()" style="font-size: 0.76rem; color: #78350F; border-color: #FCD34D; background: #FFFBEB;">
+              🎓 Instant Demo Mode (Faculty Evaluation Only)
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Interactive Processing & Status Overlay Modal -->
+  <div id="processing-modal" class="processing-modal-overlay">
+    <div class="processing-card">
+      
+      <!-- State 1: Verifying Spinner -->
+      <div id="modal-state-processing">
+        <div class="spinner-ring"></div>
+        <h3 style="color:#2E1065; font-weight:800; margin-bottom:8px;">Submitting Order...</h3>
+        <p style="font-size:0.88rem; color:var(--rec-text-secondary); margin-bottom:4px;">
+          Recording your order into REC Canteen DBMS for counter verification...
+        </p>
+        <span class="badge badge-purple" style="font-size:0.8rem;">Payee: Bharath S (9962836947@fam)</span>
+      </div>
+
+      <!-- State 2: Awaiting Counter Verification Polling -->
+      <div id="modal-state-pending-verification" style="display:none;">
+        <div class="spinner-ring" style="border-top-color: #F59E0B;"></div>
+        <h3 style="color:#92400E; font-weight:900; font-size:1.3rem; margin-bottom:6px;">Awaiting Counter Verification</h3>
+        <p style="font-size:0.88rem; color:#4B5563; margin-bottom:10px;">
+          Order <strong id="modal-pending-order-num"></strong> placed.
+        </p>
+        <div style="background:#FEF3C7; border:1px solid #FCD34D; border-radius:10px; padding:12px; margin-bottom:14px; text-align:left; font-size:0.82rem; color:#78350F;">
+          <div style="font-weight:800; margin-bottom:4px;">⏳ Verification in Progress</div>
+          <div style="margin-top:4px; font-size:0.78rem; color:#92400E;">
+            Counter staff is verifying your transfer to <strong>Bharath S (9962836947@fam)</strong>. Once confirmed, your Digital Queue Token and Counter Pickup Food QR will activate automatically.
+          </div>
+        </div>
+        <div style="font-size:0.8rem; color:#6D28D9; font-weight:700; margin-bottom:16px;">
+          Checking status automatically every 3 seconds...
+        </div>
+        <div>
+          <a id="modal-pending-receipt-btn" href="#" class="btn btn-outline btn-sm">
+            View Pending Receipt Slip &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- State 3: Payment Approved & Order Confirmed Success -->
+      <div id="modal-state-success" style="display:none;">
+        <div class="order-success-checkmark" style="margin:0 auto 16px;">
+          ✓
+        </div>
+        <h3 style="color:#065F46; font-weight:900; font-size:1.4rem; margin-bottom:6px;">Payment Verified & Confirmed!</h3>
+        <p style="font-size:0.9rem; color:#047857; font-weight:700; margin-bottom:8px;">
+          Status: Verified & Paid
+        </p>
+        <p style="font-size:0.85rem; color:var(--rec-text-muted); margin-bottom:14px;">
+          Queue token activated in REC Canteen DBMS. Generating official receipt voucher and pickup Food QR...
+        </p>
+        <div style="font-size:0.8rem; color:#6D28D9; font-weight:700;">Redirecting to Official Receipt Slip &rarr;</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/demo.js"></script>
+  <script src="/js/student.js"></script>
+  <script>
+    let isSubmitting = false;
+    let activeCartTotal = 0;
+    let activeCanteenName = 'REC Canteen';
+    let pollInterval = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadCheckoutData();
+    });
+
+    async function loadCheckoutData() {
+      await Cart.loadCart();
+      const cart = Cart.data;
+
+      if (!cart.items || cart.items.length === 0) {
+        showToast('Your cart is empty. Please select food items first.', 'info');
+        setTimeout(() => { window.location.href = '/cart'; }, 1200);
+        return;
+      }
+
+      activeCartTotal = cart.subtotal || 0;
+      activeCanteenName = cart.canteen_name || 'Selected Canteen';
+
+      document.getElementById('checkout-canteen-name').textContent = activeCanteenName;
+      document.getElementById('checkout-items-count').textContent = `${cart.items.length} ${cart.items.length === 1 ? 'Item' : 'Items'}`;
+      document.getElementById('checkout-subtotal').textContent = formatINR(activeCartTotal);
+      document.getElementById('checkout-total').textContent = formatINR(activeCartTotal);
+      document.getElementById('qr-total-display').textContent = formatINR(activeCartTotal);
+
+      // Render Item List
+      const itemsListEl = document.getElementById('checkout-items-list');
+      itemsListEl.innerHTML = cart.items.map(i => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #F3F4F6;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="${i.image_url || '/images/food/default.jpg'}" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" onerror="this.src='/images/food/default.jpg'" />
+            <div>
+              <div style="font-weight:700; font-size:0.92rem;">${i.name}</div>
+              ${i.canteen_name ? `<div style="font-size:0.75rem; color:var(--rec-primary); font-weight:700;">🏫 ${i.canteen_name}</div>` : ''}
+              <div style="font-size:0.78rem; color:var(--rec-text-muted);">${formatINR(i.price)} × ${i.quantity}</div>
+            </div>
+          </div>
+          <div style="font-weight:800; color:var(--rec-primary); font-size:0.95rem;">${formatINR(i.subtotal)}</div>
+        </div>
+      `).join('');
+
+      // Fetch authentic static QR image configuration
+      try {
+        const qrRes = await fetch(`/api/orders/preview-qr?amount=${activeCartTotal.toFixed(2)}&canteen=${encodeURIComponent(activeCanteenName)}`);
+        const qrData = await qrRes.json();
+        if (qrData.success && qrData.qr_image_url) {
+          document.getElementById('checkout-qr-img').src = qrData.qr_image_url;
+        }
+      } catch (e) {
+        console.warn('QR preview fetch fallback:', e);
+      }
+    }
+
+    async function handleUpiPaymentSubmit() {
+      if (isSubmitting) return;
+
+      isSubmitting = true;
+      const submitBtn = document.getElementById('btn-complete-payment');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Submitting Order...';
+
+      // Show processing modal
+      const modal = document.getElementById('processing-modal');
+      const stateProcessing = document.getElementById('modal-state-processing');
+      const statePending = document.getElementById('modal-state-pending-verification');
+      const stateSuccess = document.getElementById('modal-state-success');
+
+      stateProcessing.style.display = 'block';
+      statePending.style.display = 'none';
+      stateSuccess.style.display = 'none';
+      modal.classList.add('active');
+
+      const pickupNotes = document.getElementById('pickup-notes-input')?.value || '';
+
+      try {
+        const cart = Cart.data;
+        if (!cart.items || cart.items.length === 0) {
+          throw new Error('Your cart is empty. Please add items before checking out.');
+        }
+
+        const payload = {
+          payment_method: 'UPI',
+          is_demo: false,
+          pickup_notes: pickupNotes,
+          canteen_id: cart.canteen_id,
+          items: cart.items.map(i => ({
+            product_id: i.product_id || i.id,
+            quantity: i.quantity
+          }))
+        };
+
+        const res = await API.post('/api/orders/checkout', payload);
+
+        if (res.success && res.order) {
+          // Clear cart immediately
+          try {
+            await Cart.clear();
+          } catch (e) {}
+
+          const orderId = res.order.id;
+          const orderNum = res.order.order_number;
+
+          // Switch modal to Awaiting Counter Verification state
+          setTimeout(() => {
+            stateProcessing.style.display = 'none';
+            statePending.style.display = 'block';
+
+            document.getElementById('modal-pending-order-num').textContent = orderNum;
+            document.getElementById('modal-pending-receipt-btn').href = `/receipt/${orderId}`;
+
+            // Start live polling every 3 seconds for admin confirmation
+            pollPaymentStatus(orderId);
+          }, 1000);
+
+        } else {
+          throw new Error(res.error || 'Failed to submit order.');
+        }
+
+      } catch (err) {
+        modal.classList.remove('active');
+        showToast(err.message || 'Order submission failed. Please try again.', 'error');
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '✓ I Have Completed Payment';
+      }
+    }
+
+    function pollPaymentStatus(orderId) {
+      if (pollInterval) clearInterval(pollInterval);
+
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await API.get(`/api/orders/${orderId}/payment-status`);
+          if (res.success) {
+            if (res.is_paid) {
+              clearInterval(pollInterval);
+              pollInterval = null;
+
+              const statePending = document.getElementById('modal-state-pending-verification');
+              const stateSuccess = document.getElementById('modal-state-success');
+              statePending.style.display = 'none';
+              stateSuccess.style.display = 'block';
+
+              setTimeout(() => {
+                window.location.href = `/receipt/${orderId}`;
+              }, 1500);
+
+            } else if (res.is_rejected) {
+              clearInterval(pollInterval);
+              pollInterval = null;
+              document.getElementById('processing-modal').classList.remove('active');
+              showToast('Payment verification was rejected by admin. Please contact canteen staff.', 'error');
+              isSubmitting = false;
+              const submitBtn = document.getElementById('btn-complete-payment');
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = '✓ I Have Completed Payment';
+            }
+          }
+        } catch (e) {
+          console.warn('Payment polling error:', e);
+        }
+      }, 3000);
+    }
+
+    async function handleDemoPaymentClick() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      const demoBtn = document.getElementById('btn-demo-eval');
+      demoBtn.disabled = true;
+      demoBtn.innerHTML = 'Verifying Demo Payment...';
+
+      const modal = document.getElementById('processing-modal');
+      const stateProcessing = document.getElementById('modal-state-processing');
+      const stateSuccess = document.getElementById('modal-state-success');
+      stateProcessing.style.display = 'block';
+      stateSuccess.style.display = 'none';
+      modal.classList.add('active');
+
+      const pickupNotes = document.getElementById('pickup-notes-input')?.value || '';
+
+      try {
+        const cart = Cart.data;
+        if (!cart.items || cart.items.length === 0) {
+          throw new Error('Your cart is empty. Please add items before checking out.');
+        }
+
+        const payload = {
+          payment_method: 'UPI_DEMO',
+          is_demo: true,
+          pickup_notes: pickupNotes,
+          canteen_id: cart.canteen_id,
+          items: cart.items.map(i => ({
+            product_id: i.product_id || i.id,
+            quantity: i.quantity
+          }))
+        };
+
+        const res = await API.post('/api/orders/checkout', payload);
+
+        if (res.success && res.order) {
+          try {
+            await Cart.clear();
+          } catch (e) {}
+
+          setTimeout(() => {
+            stateProcessing.style.display = 'none';
+            stateSuccess.style.display = 'block';
+
+            setTimeout(() => {
+              window.location.href = `/receipt/${res.order.id}`;
+            }, 1400);
+          }, 1200);
+
+        } else {
+          throw new Error(res.error || 'Failed to place demo order.');
+        }
+
+      } catch (err) {
+        modal.classList.remove('active');
+        showToast(err.message || 'Payment processing failed. Please try again.', 'error');
+        isSubmitting = false;
+        demoBtn.disabled = false;
+        demoBtn.innerHTML = '🎓 Instant Demo Mode (Faculty Evaluation Only)';
+      }
+    }
+  </script>
+</body>
+</html>

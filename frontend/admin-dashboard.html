@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | REC Canteen Connect</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="/admin/dashboard" class="sidebar-link active">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/scanner" class="sidebar-link">
+            <span class="sidebar-icon">📷</span>
+            <span>QR Scanner & Verify</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/orders" class="sidebar-link">
+            <span class="sidebar-icon">🎫</span>
+            <span>Order Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/inventory" class="sidebar-link">
+            <span class="sidebar-icon">📦</span>
+            <span>Inventory & Stock</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/products" class="sidebar-link">
+            <span class="sidebar-icon">🍔</span>
+            <span>Products & Menus</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/canteens" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>Campus Canteens</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/payments" class="sidebar-link">
+            <span class="sidebar-icon">💳</span>
+            <span>Payments Ledger</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/reports" class="sidebar-link">
+            <span class="sidebar-icon">📈</span>
+            <span>Sales Reports</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="/admin/students" class="sidebar-link">
+            <span class="sidebar-icon">👥</span>
+            <span>Student Directory</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-info">
+          <div class="admin-avatar">A</div>
+          <div class="admin-meta">
+            <div class="admin-name" id="sidebar-admin-name">Admin</div>
+            <div class="admin-email-tag" id="sidebar-admin-email">Authorized REC</div>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:6px;">
+          <a href="/" class="btn btn-outline btn-sm" style="flex:1; font-size:0.75rem; color:#FFFFFF; border-color:rgba(255,255,255,0.2);">Student View</a>
+          <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="font-size:0.75rem;">Exit</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      
+      <!-- Topbar -->
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Campus Overview & Real-Time Metrics</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-success" style="display:flex; align-items:center; gap:6px;">
+            <span class="pulse-indicator"></span> Database Live
+          </span>
+          <a href="/admin/scanner" class="btn btn-gold btn-sm">
+            📷 Scan Order QR
+          </a>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Live KPI Cards -->
+        <div class="metrics-grid">
+          
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Today's Orders</h3>
+              <div class="metric-value" id="metric-total-orders">0</div>
+              <div class="metric-sub">Across all 12 canteens</div>
+            </div>
+            <div class="metric-icon-box icon-purple">🎫</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Now Preparing</h3>
+              <div class="metric-value" id="metric-preparing-orders" style="color:var(--rec-warning);">0</div>
+              <div class="metric-sub">In kitchen preparation</div>
+            </div>
+            <div class="metric-icon-box icon-gold">🍳</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Ready for Pickup</h3>
+              <div class="metric-value" id="metric-ready-orders" style="color:var(--rec-success);">0</div>
+              <div class="metric-sub">Tokens called for pickup</div>
+            </div>
+            <div class="metric-icon-box icon-green">🔔</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Verified Sales (Today)</h3>
+              <div class="metric-value" id="metric-today-sales">₹0.00</div>
+              <div class="metric-sub">Completed transactions</div>
+            </div>
+            <div class="metric-icon-box icon-blue">💰</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Pending Payments</h3>
+              <div class="metric-value" id="metric-pending-payments" style="color:var(--rec-gold-dark);">0</div>
+              <div class="metric-sub">Pay-at-counter orders</div>
+            </div>
+            <div class="metric-icon-box icon-gold">⏳</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Low Stock Warnings</h3>
+              <div class="metric-value" id="metric-low-stock-count" style="color:var(--rec-danger);">0</div>
+              <div class="metric-sub">Products needing restock</div>
+            </div>
+            <div class="metric-icon-box icon-red">⚠️</div>
+          </div>
+
+        </div>
+
+        <!-- Canteen Breakdown & Top Sellers -->
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:28px;">
+          
+          <!-- Canteen Sales Performance -->
+          <div class="table-container">
+            <div class="table-header-bar">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">
+                Today's Orders by Canteen Outlet
+              </h3>
+              <a href="/admin/orders" class="btn btn-outline btn-sm">View Orders</a>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Canteen Name</th>
+                  <th>Code</th>
+                  <th>Orders</th>
+                  <th>Revenue (INR)</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-canteen-sales-body">
+                <tr><td colspan="4" class="text-center text-muted" style="padding:24px;">Loading metrics...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Top Sellers -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">
+                🔥 Campus Best Sellers
+              </h3>
+              <a href="/admin/products" class="btn btn-outline btn-sm">Catalog</a>
+            </div>
+            <div id="dashboard-top-items-body">
+              <div class="skeleton" style="height:40px; margin-bottom:8px;"></div>
+              <div class="skeleton" style="height:40px; margin-bottom:8px;"></div>
+              <div class="skeleton" style="height:40px;"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+
+      if (Auth.currentUser) {
+        document.getElementById('sidebar-admin-name').textContent = Auth.currentUser.full_name;
+        document.getElementById('sidebar-admin-email').textContent = Auth.currentUser.email;
+      }
+
+      AdminApp.initDashboard();
+    });
+  </script>
+</body>
+</html>

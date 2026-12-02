@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Reports & Analytics | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link active"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Campus Canteen Financial Analytics & Reports</h1>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="window.print()" class="btn btn-outline btn-sm">🖨️ Print Report</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Top Summaries -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Total Campus Revenue</h3>
+              <div class="metric-value" id="report-total-rev">₹0.00</div>
+              <div class="metric-sub">Verified payments</div>
+            </div>
+            <div class="metric-icon-box icon-purple">💰</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Total Orders Placed</h3>
+              <div class="metric-value" id="report-total-orders">0</div>
+              <div class="metric-sub">Lifetime campus volume</div>
+            </div>
+            <div class="metric-icon-box icon-blue">📋</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-data">
+              <h3>Active Canteens</h3>
+              <div class="metric-value">12</div>
+              <div class="metric-sub">Operating across campus</div>
+            </div>
+            <div class="metric-icon-box icon-green">🏫</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:28px;">
+          
+          <!-- Canteen Breakdown -->
+          <div class="table-container">
+            <div class="table-header-bar">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Canteen Revenue Breakdown</h3>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Canteen</th>
+                  <th>Code</th>
+                  <th>Orders</th>
+                  <th>Gross Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="report-canteen-table">
+                <tr><td colspan="4" class="text-center text-muted" style="padding:24px;">Loading breakdown...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Best-Selling Products -->
+          <div class="table-container">
+            <div class="table-header-bar">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Top 10 Campus Favorites</h3>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Units Sold</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="report-top-products-table">
+                <tr><td colspan="3" class="text-center text-muted" style="padding:24px;">Loading products...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    async function loadReports() {
+      try {
+        const res = await API.get('/api/admin/reports');
+        if (res.success) {
+          document.getElementById('report-total-rev').textContent = formatINR(res.summary.total_lifetime_revenue);
+          document.getElementById('report-total-orders').textContent = res.summary.total_lifetime_orders;
+
+          // Canteens
+          const cantTbody = document.getElementById('report-canteen-table');
+          cantTbody.innerHTML = res.canteens.map(c => `
+            <tr>
+              <td><strong>${c.name}</strong></td>
+              <td><span class="badge badge-purple">REC-${c.code}</span></td>
+              <td>${c.orders}</td>
+              <td style="font-weight:700; color:var(--rec-primary);">${formatINR(c.revenue)}</td>
+            </tr>
+          `).join('');
+
+          // Top items
+          const topTbody = document.getElementById('report-top-products-table');
+          topTbody.innerHTML = res.top_products.map((p, idx) => `
+            <tr>
+              <td><span class="badge badge-gold" style="margin-right:6px;">#${idx + 1}</span> <strong>${p.product_name}</strong></td>
+              <td>${p.units_sold} units</td>
+              <td style="font-weight:700; color:var(--rec-primary);">${formatINR(p.revenue)}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      loadReports();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+/* ========================================================
+   REC Canteen Connect - Motion Design & Animation System
+   Rajalakshmi Engineering College (REC), Chennai
+   Brand Theme: Royal Purple & Academic Gold
+   ======================================================== */
+
+/* 1. Staggered Entrance Animations for Cards */
+@keyframes cardFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.canteen-card, .product-card, .step-card {
+  animation: cardFadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Staggered Delays for Children */
+.canteen-card:nth-child(1), .product-card:nth-child(1) { animation-delay: 0.04s; }
+.canteen-card:nth-child(2), .product-card:nth-child(2) { animation-delay: 0.08s; }
+.canteen-card:nth-child(3), .product-card:nth-child(3) { animation-delay: 0.12s; }
+.canteen-card:nth-child(4), .product-card:nth-child(4) { animation-delay: 0.16s; }
+.canteen-card:nth-child(5), .product-card:nth-child(5) { animation-delay: 0.20s; }
+.canteen-card:nth-child(6), .product-card:nth-child(6) { animation-delay: 0.24s; }
+.canteen-card:nth-child(7), .product-card:nth-child(7) { animation-delay: 0.28s; }
+.canteen-card:nth-child(8), .product-card:nth-child(8) { animation-delay: 0.32s; }
+.canteen-card:nth-child(9), .product-card:nth-child(9) { animation-delay: 0.36s; }
+.canteen-card:nth-child(10), .product-card:nth-child(10) { animation-delay: 0.40s; }
+.canteen-card:nth-child(11), .product-card:nth-child(11) { animation-delay: 0.44s; }
+.canteen-card:nth-child(12), .product-card:nth-child(12) { animation-delay: 0.48s; }
+
+/* 2. Hover Depth & Subtle 3D Elevation */
+.canteen-card, .product-card {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.25s ease;
+  will-change: transform, box-shadow;
+}
+
+.canteen-card:hover, .product-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 16px 36px -8px rgba(109, 40, 217, 0.2), 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: var(--rec-primary-border, #DDD6FE);
+}
+
+.product-card:hover .product-thumb-wrap img,
+.canteen-card:hover .canteen-thumb-wrap img {
+  transform: scale(1.07);
+}
+
+.product-thumb-wrap img,
+.canteen-thumb-wrap img {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 3. Button Click Tactile Feedback & Animated Highlights */
+button:active, .btn:active {
+  transform: scale(0.97) !important;
+  transition: transform 0.08s ease !important;
+}
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(25deg);
+  pointer-events: none;
+  animation: btnShimmerSweep 5s infinite;
+}
+
+@keyframes btnShimmerSweep {
+  0%, 80% { left: -60%; }
+  100% { left: 160%; }
+}
+
+/* 4. Flying Cart Animation Clone */
+.flying-cart-clone {
+  position: fixed;
+  z-index: 99999;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  box-shadow: 0 10px 25px rgba(109, 40, 217, 0.45);
+  border: 2px solid var(--rec-gold, #F5C451);
+  transition: all 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 5. Badge Bounce when cart updates */
+.badge-bounce {
+  animation: badgeBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes badgeBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.5); }
+  75% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+/* 6. Skeleton Loading Shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #F1F5F9 25%, #EDE9FE 50%, #F1F5F9 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite;
+  border-radius: var(--radius-md, 10px);
+}
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-text {
+  height: 16px;
+  margin-bottom: 8px;
+}
+.skeleton-title {
+  height: 24px;
+  width: 60%;
+  margin-bottom: 12px;
+}
+.skeleton-img {
+  height: 160px;
+  width: 100%;
+}
+
+/* 7. Toast Notifications Animation */
+.toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 420px;
+  background: #FFFFFF;
+  border-left: 4px solid var(--rec-primary, #6D28D9);
+  padding: 14px 18px;
+  border-radius: var(--radius-md, 10px);
+  box-shadow: 0 14px 32px -4px rgba(0, 0, 0, 0.18);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--rec-text-primary, #211B2D);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast-success {
+  border-left-color: #10B981;
+}
+.toast-error {
+  border-left-color: #EF4444;
+}
+.toast-warning {
+  border-left-color: #F59E0B;
+}
+.toast-info {
+  border-left-color: var(--rec-primary, #6D28D9);
+}
+
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(60px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* 8. Success Order Checkmark Animation */
+@keyframes checkmarkPop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.order-success-checkmark {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #10B981;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 16px;
+  animation: checkmarkPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+}
+
+/* 9. Floating Faculty Presentation Bar */
+.faculty-demo-bar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99990;
+  font-family: inherit;
+}
+
+.demo-bar-inner {
+  background: #1E0A38;
+  border: 2px solid var(--rec-gold, #F5C451);
+  border-radius: var(--radius-lg, 16px);
+  padding: 8px 12px;
+  box-shadow: 0 14px 40px -8px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 440px;
+}
+
+.demo-bar-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 6px;
+}
+
+.demo-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F5C451;
+  box-shadow: 0 0 8px #F5C451;
+  animation: pulseGold 1.5s infinite;
+}
+
+@keyframes pulseGold {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+.demo-bar-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.demo-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 10px;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.demo-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.demo-btn-gold {
+  background: #F5C451;
+  color: #1E0A38;
+  border-color: #F5C451;
+}
+.demo-btn-gold:hover {
+  background: #FBBF24;
+}
+
+.demo-btn-purple {
+  background: #8B5CF6;
+  color: #FFFFFF;
+  border-color: #8B5CF6;
+}
+.demo-btn-purple:hover {
+  background: #7C3AED;
+}
+
+.demo-btn-secondary {
+  background: #0284C7;
+  color: #FFFFFF;
+  border-color: #0284C7;
+}
+
+.demo-btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+.demo-btn-danger:hover {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+/* 10. Respect User Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

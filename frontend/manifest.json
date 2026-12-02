@@ -1,0 +1,18 @@
+{
+  "name": "REC Canteen Connect",
+  "short_name": "REC Canteen",
+  "description": "Smart Multi-Canteen Pre-Ordering & Live Queue Management for Rajalakshmi Engineering College (REC)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#3E1B5B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/logo-badge.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

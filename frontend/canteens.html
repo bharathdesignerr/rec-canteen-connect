@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Campus Canteens | REC Canteen Connect</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#6D28D9">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/student.css">
+  <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body>
+
+  <!-- Site Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <img src="/images/rec-logo.png" alt="Rajalakshmi Engineering College" class="brand-logo" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li>
+          <button type="button" id="categories-nav-btn" class="nav-dropdown-btn" onclick="StudentApp.toggleCategoryDrawer()" aria-expanded="false" aria-haspopup="true">
+            <span>Categories</span>
+            <span class="nav-chevron">▼</span>
+          </button>
+        </li>
+        <li><a href="/canteens" class="nav-link active">All Canteens</a></li>
+        <li><a href="/showcase" class="nav-link">📽️ Showcase</a></li>
+        <li><a href="/orders" class="nav-link">Track Orders</a></li>
+      </ul>
+      <div class="header-actions">
+        <button id="nav-cart-btn" class="cart-btn" onclick="Cart.openDrawer()">
+          <span>🛒</span>
+          <span>Cart</span>
+          <span class="cart-badge" style="display:none;">0</span>
+        </button>
+        <div id="header-auth-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Mega Drawer (Opens on Click) -->
+  <div id="categories-drawer-backdrop" class="categories-drawer-backdrop" onclick="StudentApp.closeCategoryDrawer()"></div>
+  <aside id="categories-mega-drawer" class="categories-mega-drawer" role="dialog" aria-modal="true" aria-labelledby="cat-drawer-title">
+    <div class="categories-drawer-inner">
+      <div class="categories-drawer-header">
+        <div class="categories-drawer-title" id="cat-drawer-title">
+          <span>🍽️</span> Explore Food Categories
+        </div>
+        <button type="button" class="modal-close" onclick="StudentApp.closeCategoryDrawer()" aria-label="Close categories menu">&times;</button>
+      </div>
+      <div id="categories-drawer-grid" class="categories-grid-container">
+        <!-- Dynamically injected via JavaScript on click -->
+        <div class="skeleton" style="height:54px; border-radius:var(--radius-md);"></div>
+        <div class="skeleton" style="height:54px; border-radius:var(--radius-md);"></div>
+        <div class="skeleton" style="height:54px; border-radius:var(--radius-md);"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="container" style="flex:1; padding-top:28px;">
+    <!-- Page Header -->
+    <div style="margin-bottom: 24px;">
+      <div class="badge badge-purple" style="font-size:0.8rem; letter-spacing:1px; margin-bottom:8px;">
+        CAMPUS DINING DIRECTORY (12 OUTLETS)
+      </div>
+      <h1 style="font-size:2.2rem; font-weight:900; color:var(--rec-primary); margin-top:4px;">
+        Rajalakshmi Engineering College Canteens
+      </h1>
+      <p class="text-muted" style="margin-top:4px; max-width:680px; font-size:1rem;">
+        Choose from any of the 12 food counters across the 100+ acre REC campus. View live menus, check inventory, and pre-order with instant token pickup.
+      </p>
+    </div>
+
+    <!-- Live Canteen Search & Filter Bar -->
+    <div style="max-width:580px; margin-bottom:32px;">
+      <div class="hero-search-bar" style="max-width:100%; border:1.5px solid var(--rec-border); box-shadow:var(--rec-shadow-sm); display:flex; align-items:center; gap:8px;">
+        <input type="text" id="canteen-search-input" class="hero-search-input" placeholder="Search by canteen name, food (e.g. Dosa, Pizza, Juice), or location..." onkeydown="if(event.key==='Enter'){event.preventDefault(); StudentApp.filterCanteensInput();}" />
+        <button id="canteen-search-clear-btn" type="button" class="btn btn-secondary btn-sm" style="display:none; white-space:nowrap;" onclick="StudentApp.clearCanteenSearch()">Clear</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="StudentApp.filterCanteensInput()">Search</button>
+      </div>
+    </div>
+
+    <!-- Canteens Grid -->
+    <div id="all-canteens-grid" class="canteen-grid">
+      <!-- Injected dynamically via JavaScript -->
+      <div class="card skeleton" style="height:320px;"></div>
+      <div class="card skeleton" style="height:320px;"></div>
+      <div class="card skeleton" style="height:320px;"></div>
+      <div class="card skeleton" style="height:320px;"></div>
+    </div>
+  </main>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cart-drawer-backdrop" class="cart-drawer-backdrop" onclick="Cart.closeDrawer()"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+      <h3 class="cart-drawer-title"><span>🛒</span> Your Cart</h3>
+      <button onclick="Cart.closeDrawer()" class="modal-close">&times;</button>
+    </div>
+    <div style="background:var(--rec-primary-soft); padding:8px 24px; font-size:0.85rem; font-weight:700; color:var(--rec-primary);" id="cart-drawer-canteen-name">
+      Loading...
+    </div>
+    <div id="cart-drawer-items-list" class="cart-drawer-items"></div>
+    <div class="cart-drawer-footer">
+      <div class="cart-summary-line">
+        <span>Subtotal</span>
+        <span id="cart-drawer-subtotal">₹0.00</span>
+      </div>
+      <div class="cart-summary-total">
+        <span>Total Payable</span>
+        <span id="cart-drawer-total">₹0.00</span>
+      </div>
+      <a href="/checkout" id="cart-drawer-checkout-btn" class="btn btn-primary btn-lg" style="width:100%; margin-top:16px;">
+        Proceed to Checkout &rarr;
+      </a>
+    </div>
+  </aside>
+
+  <!-- Cross-Canteen Conflict Modal -->
+  <div id="canteen-conflict-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Switch Canteen?</h3>
+        <button onclick="document.getElementById('canteen-conflict-modal').classList.remove('active')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body"></div>
+      <div class="modal-footer">
+        <button onclick="document.getElementById('canteen-conflict-modal').classList.remove('active')" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="conflict-modal-confirm" class="btn btn-primary btn-sm">Clear Cart & Switch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav">
+    <a href="/" class="mobile-nav-item"><span class="mobile-nav-icon">🏠</span><span>Home</span></a>
+    <button type="button" class="mobile-nav-item" onclick="StudentApp.toggleCategoryDrawer()" style="background:none; border:none; cursor:pointer;"><span class="mobile-nav-icon">🍽️</span><span>Categories</span></button>
+    <a href="/canteens" class="mobile-nav-item active"><span class="mobile-nav-icon">🏫</span><span>Canteens</span></a>
+    <a href="/cart" class="mobile-nav-item"><span class="mobile-nav-icon">🛒</span><span>Cart</span></a>
+    <a href="/orders" class="mobile-nav-item"><span class="mobile-nav-icon">🎫</span><span>Orders</span></a>
+  </nav>
+
+  <!-- Website Footer -->
+  <footer class="site-footer" style="margin-top:60px;">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div style="background:#FFFFFF; border-radius:8px; padding:6px 12px; display:inline-block; margin-bottom:14px;">
+            <img src="/images/rec-logo.png" alt="Rajalakshmi Engineering College" style="height:42px; width:auto; max-width:200px; object-fit:contain;" />
+          </div>
+          <p>
+            REC Canteen Connect is the smart campus dining and queue management system for Rajalakshmi Engineering College, Chennai. Autonomous Institution affiliated to Anna University.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-title">Campus Locations</h4>
+          <ul class="footer-links">
+            <li><a href="/canteens/1">Black Bug Hub</a></li>
+            <li><a href="/canteens/2">Cafe Seva (Shop 1)</a></li>
+            <li><a href="/canteens/3">Domino's Veg Express</a></li>
+            <li><a href="/canteens/4">Fresh Juice Corner</a></li>
+            <li><a href="/canteens/9">Hut Cafe (Shop 2)</a></li>
+            <li><a href="/canteens/10">RSC Mart</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/orders">Live Order Tracking</a></li>
+            <li><a href="/cart">Active Cart</a></li>
+            <li><a href="/login">Student Login</a></li>
+            <li><a href="https://rajalakshmi.org/" target="_blank" rel="noopener">Official REC Website &rarr;</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Authorized Admin</h4>
+          <p style="font-size:0.85rem; color:#94A3B8; margin-bottom:12px;">
+            Canteen supervisors and administrators access the secure management console.
+          </p>
+          <a href="/admin/login" class="btn btn-gold btn-sm" style="width:100%;">⚡ Open Admin Portal</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 Rajalakshmi Engineering College (REC), Chennai. All Rights Reserved.</div>
+        <div>Designed by Department of Computer Science & Design (CSD)</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/demo.js"></script>
+  <script src="/js/student.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StudentApp.initCanteensPage();
+      StudentApp.initCategoryNav();
+    });
+
+    // Close categories drawer on ESC key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        StudentApp.closeCategoryDrawer();
+      }
+    });
+  </script>
+</body>
+</html>

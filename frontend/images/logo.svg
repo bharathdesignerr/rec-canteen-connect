@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 80" width="460" height="80">
+  <defs>
+    <linearGradient id="recPurpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#31134e"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="recGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Institutional Crest / Shield -->
+  <g transform="translate(10, 8)">
+    <!-- Outer Shield Frame -->
+    <path d="M32 0 C48 0, 64 6, 64 18 C64 42, 48 58, 32 64 C16 58, 0 42, 0 18 C0 6, 16 0, 32 0 Z" 
+          fill="url(#recPurpleGrad)" stroke="url(#recGoldGrad)" stroke-width="2.5" filter="url(#shadow)"/>
+    
+    <!-- Inner Shield Inset -->
+    <path d="M32 4 C45 4, 58 9, 58 19 C58 39, 44 53, 32 58 C20 53, 6 39, 6 19 C6 9, 19 4, 32 4 Z" 
+          fill="none" stroke="#FBBF24" stroke-width="1" stroke-dasharray="2,2"/>
+
+    <!-- Gear Wheel of Engineering -->
+    <circle cx="32" cy="28" r="14" fill="#31134e" stroke="#FBBF24" stroke-width="1.8"/>
+    <!-- Cog teeth -->
+    <path d="M30 11 H34 V15 H30 Z M30 41 H34 V45 H30 Z M15 26 H19 V30 H15 Z M45 26 H49 V30 H45 Z" fill="#FBBF24"/>
+    
+    <!-- Radiant Lamp of Knowledge / Torch -->
+    <path d="M26 32 C26 27, 38 27, 38 32 C38 34, 34 35, 34 37 H30 C30 35, 26 34, 26 32 Z" fill="#FBBF24"/>
+    <path d="M32 20 C34 23, 35 25, 32 28 C29 25, 30 23, 32 20 Z" fill="#EF4444"/>
+
+    <!-- Open Book of Learning -->
+    <path d="M22 41 C27 39, 32 41, 32 43 C32 41, 37 39, 42 41 V47 C37 45, 32 47, 32 47 C32 47, 27 45, 22 47 Z" 
+          fill="#FFFFFF" stroke="#FBBF24" stroke-width="1"/>
+          
+    <!-- ESTD 1997 Badge -->
+    <rect x="18" y="52" width="28" height="8" rx="2" fill="#FBBF24"/>
+    <text x="32" y="58" font-family="'Segoe UI', Roboto, sans-serif" font-size="5" font-weight="900" fill="#31134e" text-anchor="middle">ESTD. 1997</text>
+  </g>
+
+  <!-- College Typography Hierarchy -->
+  <g transform="translate(86, 12)">
+    <!-- Main Institution Name -->
+    <text x="0" y="22" font-family="'Segoe UI', 'Montserrat', Arial, sans-serif" font-size="20" font-weight="900" fill="#3E1B5B" letter-spacing="0.5">
+      RAJALAKSHMI
+    </text>
+    <text x="144" y="22" font-family="'Segoe UI', 'Montserrat', Arial, sans-serif" font-size="20" font-weight="900" fill="#D97706" letter-spacing="0.5">
+      ENGINEERING COLLEGE
+    </text>
+
+    <!-- Accreditation & Subtitle -->
+    <text x="0" y="38" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#4B5563" letter-spacing="0.3">
+      An AUTONOMOUS Institution | Affiliated to ANNA UNIVERSITY, Chennai
+    </text>
+
+    <!-- Canteen Connect Sub-Brand Badge -->
+    <g transform="translate(0, 44)">
+      <rect x="0" y="0" width="168" height="18" rx="4" fill="url(#recPurpleGrad)"/>
+      <circle cx="10" cy="9" r="4" fill="#FBBF24"/>
+      <text x="20" y="12.5" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">
+        CANTEEN CONNECT
+      </text>
+      <rect x="174" y="2" width="62" height="14" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="205" y="11.5" font-family="'Segoe UI', Roboto, sans-serif" font-size="7.5" font-weight="700" fill="#B45309" text-anchor="middle">
+        CAMPUS FOOD
+      </text>
+    </g>
+  </g>
+</svg>

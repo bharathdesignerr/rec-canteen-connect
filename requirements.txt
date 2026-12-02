@@ -1,0 +1,10 @@
+flask>=3.0.0
+flask-cors>=4.0.0
+sqlalchemy>=2.0.0
+pymysql>=1.1.0
+cryptography>=41.0.0
+psycopg2-binary>=2.9.0
+python-dotenv>=1.0.0
+qrcode>=7.4.2
+pillow>=10.0.0
+werkzeug>=3.0.0

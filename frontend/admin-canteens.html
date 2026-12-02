@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Canteen Outlets | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link active"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Campus Dining Outlets Administration</h1>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <div class="table-container">
+          <div class="table-header-bar">
+            <div>
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">12 REC Campus Canteens</h3>
+              <p style="font-size:0.85rem; color:var(--rec-text-muted); margin:2px 0 0 0;">
+                Admin-controlled operational status. Toggle outlets OPEN or CLOSED instantly. Operating hours are informational metadata.
+              </p>
+            </div>
+            <span class="badge badge-success" id="canteens-summary-badge" style="font-size:0.85rem; padding:6px 12px;">All Outlets Operational</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Canteen Name</th>
+                <th>Token Code</th>
+                <th>Location on Campus</th>
+                <th>Operating Hours (Info)</th>
+                <th>Menu Count</th>
+                <th>Live Status</th>
+                <th>Availability Control</th>
+              </tr>
+            </thead>
+            <tbody id="canteens-table-body">
+              <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">Loading canteens...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Edit Canteen Modal -->
+  <div id="edit-canteen-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Canteen Information</h3>
+        <button onclick="document.getElementById('edit-canteen-modal').classList.remove('active')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-cant-id" />
+        <div class="form-group">
+          <label class="form-label">Canteen Name</label>
+          <input type="text" id="edit-cant-name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tagline</label>
+          <input type="text" id="edit-cant-tagline" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Campus Location</label>
+          <input type="text" id="edit-cant-location" class="form-control" required />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Opening Time (Info)</label>
+            <input type="text" id="edit-cant-open-time" class="form-control" placeholder="08:00 AM" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Closing Time (Info)</label>
+            <input type="text" id="edit-cant-close-time" class="form-control" placeholder="05:30 PM" />
+          </div>
+        </div>
+        <div class="form-group" style="background:#F9FAFB; padding:12px; border-radius:8px; border:1px solid #E5E7EB; margin-top:8px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px;">
+            <input type="checkbox" id="edit-cant-is-open" />
+            <span style="font-weight:700; color:var(--rec-primary);">Outlet is OPEN (Accepting Orders)</span>
+          </label>
+          <p style="font-size:0.8rem; color:#6B7280; margin:0 0 0 24px;">When unchecked, students can browse the menu but cannot add items to cart or checkout.</p>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="edit-cant-active" />
+            <span style="font-weight:600;">Active in System</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="document.getElementById('edit-canteen-modal').classList.remove('active')" class="btn btn-secondary btn-sm">Cancel</button>
+        <button onclick="submitCanteenEdit()" class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    async function loadCanteensList() {
+      try {
+        const res = await API.get('/api/admin/canteens');
+        const tbody = document.getElementById('canteens-table-body');
+        const summaryBadge = document.getElementById('canteens-summary-badge');
+        if (res.success && res.canteens) {
+          const openCount = res.canteens.filter(c => c.is_open).length;
+          const totalCount = res.canteens.length;
+          if (summaryBadge) {
+            summaryBadge.textContent = `${openCount} / ${totalCount} Outlets Open`;
+            summaryBadge.className = openCount === totalCount ? 'badge badge-success' : 'badge badge-warning';
+          }
+
+          tbody.innerHTML = res.canteens.map(c => `
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--rec-primary); font-size:1rem;">${c.name}</div>
+                <div style="font-size:0.8rem; color:var(--rec-text-muted);">${c.tagline || ''}</div>
+              </td>
+              <td><span class="badge badge-gold">REC-${c.code}</span></td>
+              <td>📍 ${c.location}</td>
+              <td>🕒 ${c.opening_time} - ${c.closing_time}</td>
+              <td><strong>${c.product_count || 0} items</strong></td>
+              <td>
+                <span class="badge ${c.is_open ? 'badge-success' : 'badge-danger'}" style="font-size:0.85rem; padding:4px 10px; font-weight:800; ${c.is_open ? 'background:#10B981; color:#fff;' : 'background:#DC2626; color:#fff;'}">
+                  ${c.is_open ? '● OPEN' : '● CLOSED'}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  ${c.is_open ? `
+                    <button id="btn-toggle-${c.id}" onclick="toggleCanteenStatus(${c.id}, false, '${c.name.replace(/'/g, "\\'")}')" class="btn btn-danger btn-sm" style="background:#EF4444; border-color:#DC2626; color:#FFF; font-weight:700; padding:4px 10px; cursor:pointer;" title="Click to immediately close this outlet">
+                      🔴 Close Outlet
+                    </button>
+                  ` : `
+                    <button id="btn-toggle-${c.id}" onclick="toggleCanteenStatus(${c.id}, true, '${c.name.replace(/'/g, "\\'")}')" class="btn btn-success btn-sm" style="background:#10B981; border-color:#059669; color:#FFF; font-weight:700; padding:4px 10px; cursor:pointer;" title="Click to immediately open this outlet">
+                      🟢 Open Outlet
+                    </button>
+                  `}
+                  <button onclick='openCanteenEdit(${JSON.stringify(c).replace(/'/g, "&apos;")})' class="btn btn-secondary btn-sm" style="padding:4px 10px;">
+                    ✏️ Edit
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch (e) {
+        console.error(e);
+        showToast('Error loading canteens.', 'error');
+      }
+    }
+
+    async function toggleCanteenStatus(canteenId, newStatus, canteenName) {
+      const btn = document.getElementById(`btn-toggle-${canteenId}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+      }
+      try {
+        const res = await API.post(`/api/admin/canteens/${canteenId}/status`, { is_open: newStatus });
+        if (res.success) {
+          const actionWord = newStatus ? 'OPEN' : 'CLOSED';
+          showToast(`${canteenName} is now ${actionWord}!`, 'success');
+          await loadCanteensList();
+        } else {
+          showToast(res.error || 'Failed to update canteen status.', 'error');
+          if (btn) btn.disabled = false;
+        }
+      } catch (err) {
+        showToast(err.message || 'Error updating canteen status.', 'error');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openCanteenEdit(cant) {
+      document.getElementById('edit-cant-id').value = cant.id;
+      document.getElementById('edit-cant-name').value = cant.name;
+      document.getElementById('edit-cant-tagline').value = cant.tagline || '';
+      document.getElementById('edit-cant-location').value = cant.location;
+      document.getElementById('edit-cant-open-time').value = cant.opening_time;
+      document.getElementById('edit-cant-close-time').value = cant.closing_time;
+      document.getElementById('edit-cant-is-open').checked = (cant.is_open !== undefined) ? cant.is_open : true;
+      document.getElementById('edit-cant-active').checked = cant.is_active;
+
+      document.getElementById('edit-canteen-modal').classList.add('active');
+    }
+
+    async function submitCanteenEdit() {
+      const data = {
+        id: parseInt(document.getElementById('edit-cant-id').value, 10),
+        name: document.getElementById('edit-cant-name').value.trim(),
+        tagline: document.getElementById('edit-cant-tagline').value.trim(),
+        location: document.getElementById('edit-cant-location').value.trim(),
+        opening_time: document.getElementById('edit-cant-open-time').value.trim(),
+        closing_time: document.getElementById('edit-cant-close-time').value.trim(),
+        is_open: document.getElementById('edit-cant-is-open').checked,
+        is_active: document.getElementById('edit-cant-active').checked
+      };
+
+      try {
+        const res = await API.put('/api/admin/canteens', data);
+        if (res.success) {
+          showToast('Canteen details updated!', 'success');
+          document.getElementById('edit-canteen-modal').classList.remove('active');
+          loadCanteensList();
+        }
+      } catch (err) {
+        showToast(err.message || 'Error updating canteen.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      loadCanteensList();
+    });
+  </script>
+</body>
+</html>

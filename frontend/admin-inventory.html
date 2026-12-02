@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory & Stock Control | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link active"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Product Inventory & Real-Time Stock Control</h1>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="AdminApp.loadInventory()" class="btn btn-outline btn-sm">🔄 Refresh Stock</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Inventory Filters -->
+        <div class="card" style="margin-bottom:24px; padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div style="font-size:0.9rem; color:var(--rec-text-secondary);">
+              Track real-time stock levels across all 89 items and 12 canteens. Automatic row locking prevents simultaneous overselling.
+            </div>
+            <div>
+              <button onclick="filterLowStockToggle()" id="low-stock-toggle-btn" class="btn btn-outline btn-sm" style="color:var(--rec-warning); border-color:var(--rec-warning);">
+                ⚠️ Show Low Stock Only
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="table-container">
+          <div class="table-header-bar">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Stock Ledger</h3>
+            <span class="badge badge-success">Atomic Database Deductions Active</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Product & Category</th>
+                <th>Canteen</th>
+                <th>Price</th>
+                <th>Available Quantity</th>
+                <th>Threshold</th>
+                <th>Health Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-inventory-table-body">
+              <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">Loading inventory levels...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Restock Modal Dialog -->
+  <div id="restock-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Restock Product Inventory</h3>
+        <button onclick="AdminApp.closeRestockModal()" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="restock-product-id" />
+        <div style="margin-bottom:16px;">
+          <h4 id="restock-product-name" style="font-size:1.15rem; color:var(--rec-primary); margin-bottom:4px;">Product Name</h4>
+          <div style="font-size:0.85rem; color:var(--rec-text-secondary);">
+            Current Available Stock: <strong id="restock-current-stock" style="color:var(--rec-primary); font-size:1rem;">0</strong> units
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Units to Add to Stock</label>
+          <input type="number" id="restock-qty-input" class="form-control" value="25" min="1" max="1000" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('restock-qty-input').value = '10'">+10</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('restock-qty-input').value = '25'">+25</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('restock-qty-input').value = '50'">+50</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('restock-qty-input').value = '100'">+100</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="AdminApp.closeRestockModal()" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" onclick="AdminApp.submitRestock()" class="btn btn-primary btn-sm">Confirm Restock</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    let showingLowOnly = false;
+    function filterLowStockToggle() {
+      showingLowOnly = !showingLowOnly;
+      const btn = document.getElementById('low-stock-toggle-btn');
+      if (showingLowOnly) {
+        btn.classList.remove('btn-outline');
+        btn.classList.add('btn-warning');
+        btn.textContent = 'Showing Low Stock Only (Click for All)';
+      } else {
+        btn.classList.add('btn-outline');
+        btn.classList.remove('btn-warning');
+        btn.textContent = '⚠️ Show Low Stock Only';
+      }
+      
+      const rows = document.querySelectorAll('#admin-inventory-table-body tr');
+      rows.forEach(r => {
+        if (!showingLowOnly) {
+          r.style.display = '';
+        } else {
+          const isLow = r.innerText.includes('Low Stock') || r.innerText.includes('Out of Stock');
+          r.style.display = isLow ? '' : 'none';
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      AdminApp.initInventoryPage();
+    });
+  </script>
+</body>
+</html>

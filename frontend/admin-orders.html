@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Management | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link active"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Campus Pre-Orders & Fulfilment Control</h1>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="AdminApp.loadOrders()" class="btn btn-outline btn-sm">🔄 Refresh Orders</button>
+          <a href="/admin/scanner" class="btn btn-gold btn-sm" style="font-weight:700;">📷 Scan Order QR</a>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Pending Real UPI Verifications Card (FamApp - Bharath S) -->
+        <div id="admin-pending-upi-container" class="card" style="display:none; background:#FFFDF5; border:2px solid #F59E0B; margin-bottom:20px; box-shadow:0 6px 20px rgba(245, 158, 11, 0.12);">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #FDE68A; padding-bottom:10px; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.2rem;">⚡</span>
+              <h3 style="font-size:1.05rem; font-weight:800; color:#92400E; margin:0;">
+                Pending Real UPI Payments (FamApp: Bharath S)
+              </h3>
+            </div>
+            <span id="admin-pending-upi-count" class="badge" style="background:#F59E0B; color:#FFF; font-weight:800; font-size:0.85rem;">0</span>
+          </div>
+          <div id="admin-pending-upi-body"></div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card" style="margin-bottom:24px; padding:18px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; align-items:end;">
+            <div>
+              <label class="form-label">Filter Canteen</label>
+              <select id="admin-order-canteen-filter" class="form-control" onchange="AdminApp.loadOrders()">
+                <option value="">All Canteens</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Order Status</label>
+              <select id="admin-order-status-filter" class="form-control" onchange="AdminApp.loadOrders()">
+                <option value="">All Statuses</option>
+                <option value="Placed">Order Confirmed</option>
+                <option value="PENDING_VERIFICATION">Awaiting UPI Verification</option>
+                <option value="Verified">Verified at Counter</option>
+                <option value="Collected">Order Collected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Payment Status</label>
+              <select id="admin-order-payment-filter" class="form-control" onchange="AdminApp.loadOrders()">
+                <option value="">All Payments</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending Verification</option>
+                <option value="Failed">Failed / Rejected</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Search Token / Order / Student</label>
+              <input type="text" id="admin-order-search" class="form-control" placeholder="Search token, order #, student..." oninput="AdminApp.loadOrders()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="table-container">
+          <div class="table-header-bar">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Live Pre-Order Ledger</h3>
+            <span class="badge badge-purple">Real PostgreSQL / Relational DB Records</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Queue Token</th>
+                <th>Student</th>
+                <th>Canteen</th>
+                <th>Items Summary</th>
+                <th>Total</th>
+                <th>Payment Status</th>
+                <th>Order Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-table-body">
+              <tr><td colspan="8" class="text-center text-muted" style="padding:30px;">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      AdminApp.initOrdersPage();
+    });
+  </script>
+</body>
+</html>

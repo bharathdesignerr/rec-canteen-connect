@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Directory | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link active"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Registered Student Directory</h1>
+        </div>
+        <div class="topbar-actions">
+          <input type="text" id="student-search-input" class="form-control" placeholder="Search student name / roll..." oninput="filterStudents()" style="width:260px;" />
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <div class="table-container">
+          <div class="table-header-bar">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Student Accounts</h3>
+            <span class="badge badge-purple" id="student-count-badge">Loading...</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>College Email</th>
+                <th>Roll / Student ID</th>
+                <th>Department</th>
+                <th>Batch</th>
+                <th>Total Orders</th>
+                <th>Total Spent</th>
+              </tr>
+            </thead>
+            <tbody id="students-table-body">
+              <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">Loading student directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    let allStudents = [];
+
+    async function loadStudents() {
+      try {
+        const res = await API.get('/api/admin/students');
+        if (res.success && res.students) {
+          allStudents = res.students;
+          renderStudentsTable(allStudents);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderStudentsTable(students) {
+      document.getElementById('student-count-badge').textContent = `${students.length} Registered Students`;
+      const tbody = document.getElementById('students-table-body');
+      tbody.innerHTML = students.map(s => `
+        <tr>
+          <td><strong>${s.full_name}</strong></td>
+          <td><code>${s.email}</code></td>
+          <td><span class="badge badge-gold">${s.student_id || '--'}</span></td>
+          <td>${s.department || '--'}</td>
+          <td>${s.year || '--'}</td>
+          <td><strong>${s.order_count} orders</strong></td>
+          <td style="font-weight:700; color:var(--rec-primary);">${formatINR(s.total_spent)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterStudents() {
+      const q = document.getElementById('student-search-input').value.toLowerCase().trim();
+      const filtered = allStudents.filter(s => 
+        s.full_name.toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        (s.student_id && s.student_id.toLowerCase().includes(q))
+      );
+      renderStudentsTable(filtered);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      loadStudents();
+    });
+  </script>
+</body>
+</html>

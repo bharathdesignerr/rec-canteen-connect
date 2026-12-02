@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#31134e"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Shield Frame -->
+  <path d="M32 2 C48 2, 62 8, 62 20 C62 44, 48 58, 32 63 C16 58, 2 44, 2 20 C2 8, 16 2, 32 2 Z" 
+        fill="url(#shieldGrad)" stroke="url(#goldRing)" stroke-width="2.5"/>
+  
+  <!-- Gear Wheel of Engineering -->
+  <circle cx="32" cy="28" r="14" fill="#31134e" stroke="#FBBF24" stroke-width="1.8"/>
+  <path d="M30 11 H34 V15 H30 Z M30 41 H34 V45 H30 Z M15 26 H19 V30 H15 Z M45 26 H49 V30 H45 Z" fill="#FBBF24"/>
+  
+  <!-- Torch / Radiant Flame -->
+  <path d="M26 32 C26 27, 38 27, 38 32 C38 34, 34 35, 34 37 H30 C30 35, 26 34, 26 32 Z" fill="#FBBF24"/>
+  <path d="M32 20 C34 23, 35 25, 32 28 C29 25, 30 23, 32 20 Z" fill="#EF4444"/>
+
+  <!-- Open Book -->
+  <path d="M22 41 C27 39, 32 41, 32 43 C32 41, 37 39, 42 41 V47 C37 45, 32 47, 32 47 C32 47, 27 45, 22 47 Z" 
+        fill="#FFFFFF" stroke="#FBBF24" stroke-width="1"/>
+        
+  <!-- Base Badge -->
+  <rect x="18" y="51" width="28" height="8" rx="2" fill="#FBBF24"/>
+  <text x="32" y="57" font-family="'Segoe UI', Roboto, sans-serif" font-size="5" font-weight="900" fill="#31134e" text-anchor="middle">REC</text>
+</svg>

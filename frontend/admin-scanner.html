@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner & Queue Validation | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <style>
+    /* High-performance styles for Html5Qrcode video/canvas element */
+    #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: inherit;
+    }
+    #qr-reader {
+      border: none !important;
+    }
+    #qr-reader img[alt="Info icon"],
+    #qr-reader #qr-reader__header_message {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link active"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main scanner-page-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Camera QR Scanner & Queue Token Verification</h1>
+        </div>
+        <div class="topbar-actions">
+          <a href="/admin/orders" class="btn btn-outline btn-sm">All Orders</a>
+        </div>
+      </header>
+
+      <div class="admin-body scanner-centered-body">
+        <div class="scanner-container-wrapper">
+
+          <!-- Page Introduction Header -->
+          <div class="scanner-page-header text-center">
+            <span class="scanner-badge-pill">🔒 CANTEEN PICKUP VERIFICATION CONSOLE</span>
+            <h2 class="scanner-title">Digital Queue Token & QR Verification</h2>
+            <p class="scanner-subtitle">
+              Scan student's digital QR pass directly with your terminal camera or webcam, or enter the queue token number manually below to verify pickup eligibility.
+            </p>
+          </div>
+
+          <!-- Main Live Camera Scanner Card -->
+          <div class="card scanner-terminal-card">
+            
+            <!-- Camera Device Selector Dropdown -->
+            <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+              <label for="camera-select" style="font-size:0.85rem; font-weight:700; color:var(--rec-text-secondary); display:flex; align-items:center; gap:4px;">
+                <span>📹</span> <span>Camera Device:</span>
+              </label>
+              <select id="camera-select" class="form-control" style="max-width:320px; padding:6px 12px; font-size:0.85rem; border-radius:8px;" onchange="QRScanner.onCameraSelected(this.value)">
+                <option value="">Auto-Detecting Cameras...</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Status Bar Indicator -->
+            <div class="scanner-status-bar status-standby" id="scanner-status-bar">
+              <span class="status-pulse-dot"></span>
+              <span id="scanner-status-text">Camera Standby • Ready to Activate</span>
+            </div>
+
+            <!-- Viewport Container -->
+            <div class="scanner-viewport-wrapper">
+              <div class="scanner-viewport" id="scanner-viewport">
+                <!-- Html5Qrcode video/canvas element mounts here -->
+                <div id="qr-reader" style="width:100%; height:100%; position:relative; overflow:hidden;"></div>
+
+                <!-- Animated Laser Scanning Line -->
+                <div class="scanner-laser-line" id="scanner-laser" style="display:none;"></div>
+
+                <!-- High-Tech Corner Framing Brackets -->
+                <div class="scanner-corners">
+                  <span class="corner corner-tl"></span>
+                  <span class="corner corner-tr"></span>
+                  <span class="corner corner-bl"></span>
+                  <span class="corner corner-br"></span>
+                </div>
+
+                <!-- Inactive Camera Overlay / Placeholder -->
+                <div class="scanner-placeholder-overlay" id="scanner-placeholder">
+                  <div class="scanner-placeholder-icon">📷</div>
+                  <div class="scanner-placeholder-title">Camera Inactive</div>
+                  <p class="scanner-placeholder-text">Click "Start Camera" to scan live QR passes from students' mobile screens.</p>
+                  <button type="button" onclick="QRScanner.startCamera()" class="btn btn-primary btn-sm scanner-start-btn">
+                    ▶ Start Camera Scanner
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Camera Controls Toolbar -->
+            <div class="scanner-controls-row">
+              <button type="button" id="btn-toggle-camera" onclick="QRScanner.toggleCamera()" class="btn btn-primary btn-sm">
+                📷 Start Camera
+              </button>
+              <button type="button" id="btn-switch-camera" onclick="QRScanner.switchCamera()" class="btn btn-secondary btn-sm" style="display:none;">
+                🔄 Flip Camera
+              </button>
+              <button type="button" id="btn-next-order" onclick="QRScanner.scanNextOrder()" class="btn btn-gold btn-sm">
+                ⚡ Scan Next Order
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Result Box -->
+          <div id="scanner-result-box" class="scanner-result-container" style="display:none;"></div>
+
+          <!-- Manual Token Fallback Card -->
+          <div class="card scanner-manual-card">
+            <div class="manual-card-header">
+              <span class="manual-icon">⌨️</span>
+              <div>
+                <h3 class="manual-title">Manual Token or Order ID Lookup</h3>
+                <p class="manual-desc">Use this fallback if the student's phone battery is drained or screen is cracked.</p>
+              </div>
+            </div>
+
+            <div class="manual-input-group">
+              <input type="text" id="manual-token-input" class="form-control manual-input" placeholder="e.g. REC-BB-023 or REC-ORD-20261025-0023" autocomplete="off" />
+              <button type="button" onclick="QRScanner.handleManualSubmit()" class="btn btn-primary manual-verify-btn">
+                Verify Token
+              </button>
+            </div>
+
+            <!-- Quick Evaluation Token Chips -->
+            <div class="quick-eval-box">
+              <div class="quick-eval-label">Quick Faculty Evaluation Passes (Click to Test):</div>
+              <div class="quick-eval-pills">
+                <button type="button" onclick="QRScanner.triggerDemoScan('REC-BB-023')" class="eval-pill">
+                  REC-BB-023 (Mint Mojitos)
+                </button>
+                <button type="button" onclick="QRScanner.triggerDemoScan('REC-DEMO-024')" class="eval-pill eval-pill-demo">
+                  REC-DEMO-024 (Faculty Demo)
+                </button>
+                <button type="button" onclick="QRScanner.triggerDemoScan('REC-BB-001')" class="eval-pill">
+                  REC-BB-001 (Black Bug)
+                </button>
+                <button type="button" onclick="QRScanner.triggerDemoScan('REC-CS-002')" class="eval-pill">
+                  REC-CS-002 (Cafe Seva)
+                </button>
+                <button type="button" onclick="QRScanner.triggerDemoScan('REC-DOM-003')" class="eval-pill">
+                  REC-DOM-003 (Domino's)
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/html5-qrcode.min.js"></script>
+  <script src="/js/qr-scanner.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+      }
+    });
+  </script>
+</body>
+</html>

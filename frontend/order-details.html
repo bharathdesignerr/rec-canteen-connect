@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Counter Status & Queue Tracker | REC Canteen Connect</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/student.css">
+  <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <img src="/images/rec-logo.png" alt="Rajalakshmi Engineering College" class="brand-logo" />
+      </a>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <a href="/orders" class="btn btn-outline btn-sm">&larr; My Orders</a>
+        <a id="header-receipt-link" href="#" class="btn btn-outline btn-sm" style="color:var(--rec-primary); border-color:var(--rec-primary);">📄 Receipt</a>
+        <a href="/canteens" class="btn btn-primary btn-sm">Order More</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="flex:1; padding-top:28px; max-width:760px; padding-bottom:50px;">
+
+    <!-- Real-Time Queue Position & Waiting Time Card -->
+    <div class="card queue-kpi-card" id="queue-position-card" style="margin-bottom:24px; background:linear-gradient(135deg, #2E1065 0%, #4C1D95 100%); color:#FFFFFF; border:2px solid var(--rec-gold); box-shadow:0 12px 30px rgba(76, 29, 149, 0.25); border-radius:var(--radius-lg); padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; color:var(--rec-gold); letter-spacing:1px; text-transform:uppercase;">
+            RAJALAKSHMI ENGINEERING COLLEGE • LIVE QUEUE
+          </div>
+          <div style="font-size:1.35rem; font-weight:900; margin-top:2px;" id="queue-canteen-title">
+            Campus Food Counter
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.75rem; color:#DDD6FE; font-weight:700;">QUEUE TOKEN</div>
+          <div style="font-size:1.5rem; font-weight:900; color:var(--rec-gold);" id="queue-token-pill">REC-TOKEN</div>
+        </div>
+      </div>
+
+      <div class="queue-metrics-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:14px; background:rgba(255, 255, 255, 0.08); padding:16px; border-radius:12px; backdrop-filter:blur(6px); border:1px solid rgba(255, 255, 255, 0.15);">
+        
+        <!-- Queue Spot -->
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem; color:#C4B5FD; font-weight:700; text-transform:uppercase;">Queue Spot</div>
+          <div style="font-size:1.9rem; font-weight:900; color:#FFFFFF; margin-top:2px;" id="queue-position-num">#1</div>
+          <div style="font-size:0.75rem; color:#FCD34D; font-weight:700;" id="queue-spot-sub">Next In Line</div>
+        </div>
+
+        <!-- Orders Ahead -->
+        <div style="text-align:center; border-left:1px solid rgba(255, 255, 255, 0.15); border-right:1px solid rgba(255, 255, 255, 0.15);">
+          <div style="font-size:0.75rem; color:#C4B5FD; font-weight:700; text-transform:uppercase;">Orders Ahead</div>
+          <div style="font-size:1.9rem; font-weight:900; color:#FFFFFF; margin-top:2px;" id="queue-ahead-count">0</div>
+          <div style="font-size:0.75rem; color:#E9D5FF;" id="queue-ahead-sub">At this counter</div>
+        </div>
+
+        <!-- Estimated Wait Time -->
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem; color:#C4B5FD; font-weight:700; text-transform:uppercase;">Est. Pickup Wait</div>
+          <div style="font-size:1.9rem; font-weight:900; color:#F59E0B; margin-top:2px;" id="queue-est-time">~1-2 mins</div>
+          <div style="font-size:0.75rem; color:#C4B5FD;">Pre-prepared Meals</div>
+        </div>
+
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:10px;">
+        <div style="font-size:0.88rem; color:#EDE9FE; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.2rem;">📢</span> <span id="queue-dynamic-message">Your turn is approaching! Present your QR pass at the counter.</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="StudentApp.scrollToQR()" class="btn btn-gold btn-sm" style="font-weight:900; color:#2E1065;">
+            📷 Show QR at Counter
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live 3-Stage Canteen Counter Fulfilment Timeline -->
+    <div class="card live-status-card" style="margin-bottom:24px; padding:28px 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="badge badge-purple" style="font-size:0.75rem; letter-spacing:0.5px;">CAMPUS CANTEEN PICKUP WORKFLOW</span>
+          <h3 style="font-size:1.25rem; font-weight:900; color:var(--rec-primary); margin:4px 0 0;">
+            Live Pickup Status
+          </h3>
+        </div>
+        <div id="live-refresh-pill" class="live-sync-pill" style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; color:#059669; background:#ECFDF5; border:1px solid #A7F3D0; padding:5px 12px; border-radius:999px;">
+          <span class="live-pulse-dot"></span> <span id="queue-last-sync">Live Counter Synced</span>
+        </div>
+      </div>
+
+      <!-- Modern 3-Stage Connected Progress Line -->
+      <div class="canteen-3step-tracker" id="order-3step-tracker">
+        
+        <!-- Step 1: Order Confirmed -->
+        <div class="tracker-node completed" id="tracker-node-1" data-stage="confirmed">
+          <div class="tracker-icon-wrap">
+            <span class="tracker-icon">🧾</span>
+            <span class="tracker-check">✓</span>
+          </div>
+          <div class="tracker-info">
+            <div class="tracker-title">Order Confirmed</div>
+            <div class="tracker-desc">Bill & QR Generated</div>
+          </div>
+        </div>
+
+        <div class="tracker-connector" id="connector-1-2">
+          <div class="connector-progress"></div>
+        </div>
+
+        <!-- Step 2: Scan at Counter -->
+        <div class="tracker-node" id="tracker-node-2" data-stage="verified">
+          <div class="tracker-icon-wrap">
+            <span class="tracker-icon">📷</span>
+            <span class="tracker-check">✓</span>
+          </div>
+          <div class="tracker-info">
+            <div class="tracker-title">Scan at Counter</div>
+            <div class="tracker-desc">Staff Scans Your QR</div>
+          </div>
+        </div>
+
+        <div class="tracker-connector" id="connector-2-3">
+          <div class="connector-progress"></div>
+        </div>
+
+        <!-- Step 3: Order Collected -->
+        <div class="tracker-node" id="tracker-node-3" data-stage="collected">
+          <div class="tracker-icon-wrap">
+            <span class="tracker-icon">🍽️</span>
+            <span class="tracker-check">✓</span>
+          </div>
+          <div class="tracker-info">
+            <div class="tracker-title">Order Collected</div>
+            <div class="tracker-desc">Food Handed Over</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stage Detail Callout / Dynamic Notification -->
+      <div id="tracker-stage-callout" class="tracker-callout" style="margin-top:24px; padding:16px 20px; border-radius:var(--radius-md); background:#FAF5FF; border:1.5px solid #E9D5FF; display:flex; align-items:center; gap:14px;">
+        <div id="tracker-callout-icon" style="font-size:2rem;">🎫</div>
+        <div style="flex:1;">
+          <div id="tracker-callout-title" style="font-weight:800; font-size:1rem; color:#581C87;">Order Confirmed & Ready for Pickup</div>
+          <div id="tracker-callout-desc" style="font-size:0.85rem; color:#6B21A8; margin-top:2px;">Head to the canteen counter and present your QR pass below for instant verification.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Ticket Section with Scannable QR -->
+    <div class="ticket-card" id="student-ticket-card" style="margin-bottom:28px;">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <img src="/images/mascot/aadhi_running_tray.png" alt="Aadhi Running with Food Tray" style="height:70px; object-fit:contain;" />
+      </div>
+      <div style="font-size:0.8rem; font-weight:800; color:var(--rec-gold-dark, #D97706); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+        RAJALAKSHMI ENGINEERING COLLEGE • DIGITAL QUEUE PASS
+      </div>
+      <div id="order-canteen-name" class="ticket-canteen-name">Canteen Outlet</div>
+
+      <div class="ticket-token-display" id="order-token-display">
+        REC-TOKEN
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <span id="order-status-pill" class="badge badge-purple">Order Confirmed</span>
+        <span id="order-payment-pill" class="badge badge-success">Paid</span>
+        <span id="order-demo-pill" class="badge badge-gold" style="display:none;">DEMO PASS</span>
+      </div>
+
+      <!-- Dedicated Scannable QR Code -->
+      <div class="ticket-qr-wrap" id="ticket-qr-container" style="padding:16px; border:2px dashed var(--rec-primary); border-radius:14px; display:inline-block; background:#FFFFFF; transition:all 0.3s ease;">
+        <img id="order-qr-image" src="/images/rec-badge.png" alt="Order QR Pass" class="ticket-qr-img" style="width:200px; height:200px; object-fit:contain; display:block; margin:0 auto;" />
+        <div style="font-size:0.82rem; color:var(--rec-primary); margin-top:10px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <span>📷</span> <span>Show this QR code at the counter for pickup</span>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a id="order-receipt-btn" href="#" class="btn btn-outline btn-md" style="color:var(--rec-primary); border-color:var(--rec-primary); font-weight:800;">
+          📄 View Official Receipt
+        </a>
+        <button id="cancel-order-btn" class="btn btn-outline btn-md" style="color:#DC2626; border-color:#FCA5A5; display:none;">
+          Cancel Order
+        </button>
+      </div>
+    </div>
+
+    <!-- Faculty Presentation Demo Controls (Visible for Demo Orders) -->
+    <div id="demo-presenter-controls" class="card" style="display:none; background:#FFFBEB; border:2px solid #F59E0B; margin-bottom:24px; box-shadow:0 8px 24px rgba(245, 196, 81, 0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge badge-gold" style="font-size:0.75rem; letter-spacing:0.5px;">🎓 FACULTY PRESENTATION CONTROLS</span>
+          <div style="font-weight:800; color:#92400E; font-size:1rem; margin-top:4px;">
+            Simulate 3-Stage Canteen Counter Lifecycle
+          </div>
+          <div style="font-size:0.8rem; color:#78350F; margin-top:2px;">
+            Step through <strong>1. Confirmed &rarr; 2. Verified &rarr; 3. Collected</strong> live in front of the lecturer.
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="DemoApp.advanceCurrentOrder()" class="btn btn-primary btn-sm">
+            ⏩ Advance Next Stage &rarr;
+          </button>
+          <a href="/admin/scanner" target="_blank" class="btn btn-outline btn-sm" style="border-color:#F59E0B; color:#92400E;">
+            📷 Open Admin Scanner
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Itemized Order Summary -->
+    <div class="card">
+      <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary); margin-bottom:16px;">
+        Ordered Food Items
+      </h3>
+      <div id="order-items-table" style="margin-bottom:16px;"></div>
+      <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1.5px dashed var(--rec-border); font-size:1.2rem; font-weight:800; color:var(--rec-primary);">
+        <span>Total Paid / Payable</span>
+        <span id="order-grand-total">₹0.00</span>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/demo.js"></script>
+  <script src="/js/student.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      const orderId = parts[parts.length - 1];
+      if (!orderId) {
+        window.location.href = '/orders';
+        return;
+      }
+
+      // Initial load
+      try {
+        const res = await API.get(`/api/orders/${orderId}`);
+        if (res.success && res.order) {
+          const o = res.order;
+          document.getElementById('order-canteen-name').textContent = o.canteen_name;
+          document.getElementById('queue-canteen-title').textContent = o.canteen_name;
+          document.getElementById('order-grand-total').textContent = formatINR(o.total_amount);
+
+          // Receipt links
+          const receiptBtn = document.getElementById('order-receipt-btn');
+          const headerReceipt = document.getElementById('header-receipt-link');
+          if (receiptBtn) receiptBtn.href = `/receipt/${o.id}`;
+          if (headerReceipt) headerReceipt.href = `/receipt/${o.id}`;
+
+          // Check if demo order
+          if (o.is_demo || o.order_number.startsWith('REC-DEMO') || o.token?.startsWith('REC-DEMO')) {
+            const demoControls = document.getElementById('demo-presenter-controls');
+            const demoPill = document.getElementById('order-demo-pill');
+            if (demoControls) demoControls.style.display = 'block';
+            if (demoPill) demoPill.style.display = 'inline-block';
+          }
+
+          const tableEl = document.getElementById('order-items-table');
+          tableEl.innerHTML = o.items.map(i => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--rec-border);">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src="${i.image_url || '/images/food/default.jpg'}" alt="${i.product_name}" style="width:36px; height:36px; border-radius:6px; object-fit:cover; border:1px solid var(--rec-border);" onerror="this.src='/images/food/default.jpg'" />
+                <span style="font-weight:600;">${i.product_name} <strong style="color:var(--rec-primary);">× ${i.quantity}</strong></span>
+              </div>
+              <span style="font-weight:700; color:var(--rec-primary);">${formatINR(i.subtotal)}</span>
+            </div>
+          `).join('');
+
+          StudentApp.updateOrderUI(o);
+        }
+      } catch (e) {
+        showToast('Error loading order ticket.', 'error');
+      }
+
+      // Start live polling every 4s
+      StudentApp.initOrderTracking(orderId);
+    });
+  </script>
+</body>
+</html>

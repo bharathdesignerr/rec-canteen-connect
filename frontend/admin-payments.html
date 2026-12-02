@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Reconciliation & Ledger | REC Canteen Admin</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="/images/rec-badge.png" alt="REC Logo" class="sidebar-logo" />
+        <div class="sidebar-title-box">
+          <h2>REC CANTEEN</h2>
+          <span>ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-item"><a href="/admin/dashboard" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="/admin/scanner" class="sidebar-link"><span class="sidebar-icon">📷</span><span>QR Scanner & Verify</span></a></li>
+        <li class="sidebar-item"><a href="/admin/orders" class="sidebar-link"><span class="sidebar-icon">🎫</span><span>Order Management</span></a></li>
+        <li class="sidebar-item"><a href="/admin/inventory" class="sidebar-link"><span class="sidebar-icon">📦</span><span>Inventory & Stock</span></a></li>
+        <li class="sidebar-item"><a href="/admin/products" class="sidebar-link"><span class="sidebar-icon">🍔</span><span>Products & Menus</span></a></li>
+        <li class="sidebar-item"><a href="/admin/canteens" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>Campus Canteens</span></a></li>
+        <li class="sidebar-item"><a href="/admin/payments" class="sidebar-link active"><span class="sidebar-icon">💳</span><span>Payments Ledger</span></a></li>
+        <li class="sidebar-item"><a href="/admin/reports" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Sales Reports</span></a></li>
+        <li class="sidebar-item"><a href="/admin/students" class="sidebar-link"><span class="sidebar-icon">👥</span><span>Student Directory</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-outline btn-sm" style="width:100%; color:#FFF; border-color:rgba(255,255,255,0.2); margin-bottom:8px;">Exit to Student Portal</a>
+        <button onclick="Auth.logout()" class="btn btn-danger btn-sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="page-title-box">
+          <h1>Campus Canteen Payment Ledger</h1>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="loadPayments()" class="btn btn-outline btn-sm">🔄 Refresh Payments</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <div class="table-container">
+          <div class="table-header-bar">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--rec-primary);">Verified Transaction Ledger</h3>
+            <span class="badge badge-purple">Real-Time Relational Payment Records</span>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Payment Reference</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Verified At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body">
+              <tr><td colspan="8" class="text-center text-muted" style="padding:30px;">Loading payment transactions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    async function loadPayments() {
+      const res = await API.get('/api/admin/orders');
+      const tbody = document.getElementById('payments-table-body');
+      if (res.success && res.orders) {
+        tbody.innerHTML = res.orders.map(o => `
+          <tr>
+            <td><strong>${o.order_number}</strong></td>
+            <td><code>PAY-${o.order_number.replace('REC-ORD-', '')}</code></td>
+            <td><strong style="color:var(--rec-primary); font-size:1.05rem;">${formatINR(o.total_amount)}</strong></td>
+            <td><span class="badge badge-info">${o.payment_method}</span></td>
+            <td>
+              <span class="badge ${o.payment_status === 'Paid' ? 'badge-success' : 'badge-warning'}">
+                ● ${o.payment_status}
+              </span>
+            </td>
+            <td>${formatDateTime(o.created_at)}</td>
+            <td>${o.payment_status === 'Paid' ? formatDateTime(o.created_at) : '<span style="color:#DC2626;">Awaiting Counter Verification</span>'}</td>
+            <td>
+              ${o.payment_status !== 'Paid' ? `
+                <button onclick="AdminApp.updatePaymentStatus(${o.id}, 'Paid').then(loadPayments)" class="btn btn-gold btn-sm">
+                  💳 Verify Paid
+                </button>
+              ` : `
+                <span style="color:#10B981; font-weight:700; font-size:0.85rem;">✓ Reconciled</span>
+              `}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ok = await Auth.checkSession();
+      if (!ok || !Auth.isAdmin) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      loadPayments();
+    });
+  </script>
+</body>
+</html>

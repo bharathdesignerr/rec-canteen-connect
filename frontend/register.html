@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration | REC Canteen Connect</title>
+  <link rel="icon" href="/images/rec-badge.png" type="image/png">
+  <meta name="theme-color" content="#5E178C">
+  <link rel="stylesheet" href="/css/rec-theme.css">
+  <link rel="stylesheet" href="/css/student.css">
+</head>
+<body style="background: linear-gradient(135deg, #F8FAFC 0%, #EDE9FE 100%); min-height:100vh; display:flex; flex-direction:column;">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <img src="/images/rec-logo.png" alt="Rajalakshmi Engineering College" class="brand-logo" />
+      </a>
+      <a href="/login" class="btn btn-outline btn-sm">Already Registered? Log In</a>
+    </div>
+  </header>
+
+  <main class="container" style="display:flex; align-items:center; justify-content:center; flex:1; padding:36px 20px;">
+    <div class="card" style="max-width: 580px; width:100%; box-shadow:var(--rec-shadow-xl); border-top: 4px solid var(--rec-primary); border-radius:var(--radius-lg);">
+      
+      <div class="text-center" style="margin-bottom: 24px;">
+        <img src="/images/rec-badge.png" alt="REC Emblem" style="height:58px; width:auto; margin: 0 auto 10px; object-fit:contain;" />
+        <h2 style="color:var(--rec-primary); font-size:1.55rem; font-weight:800;">Create Student Account</h2>
+        <p class="text-muted" style="font-size:0.86rem;">Pre-order snacks and get live digital queue passes across 12 REC canteens</p>
+      </div>
+
+      <form id="student-register-form" onsubmit="event.preventDefault(); submitRegister();" autocomplete="on">
+        
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="e.g. Bharath S" required autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">College Email Address *</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="name.batch.dept@rajalakshmi.edu.in" required autocomplete="email" />
+          <div style="font-size:0.75rem; color:var(--rec-text-muted); margin-top:4px;">Use your official Rajalakshmi institution email.</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="reg-student-id">Roll / Reg Number *</label>
+            <input type="text" id="reg-student-id" class="form-control" placeholder="e.g. 251701009" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">Mobile Number</label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="9876543210" autocomplete="tel" />
+          </div>
+        </div>
+
+        <!-- Academic Selection Grid: Department, Batch & Academic Year -->
+        <div class="form-group">
+          <label class="form-label" for="reg-department">Department *</label>
+          <select id="reg-department" class="form-control" required>
+            <option value="">-- Select Your Department --</option>
+            <option value="Computer Science & Engineering (CSE)">Computer Science & Engineering (CSE)</option>
+            <option value="Computer Science & Design (CSD)">Computer Science & Design (CSD)</option>
+            <option value="Information Technology (IT)">Information Technology (IT)</option>
+            <option value="Artificial Intelligence & Data Science (AI & DS)">Artificial Intelligence & Data Science (AI & DS)</option>
+            <option value="Artificial Intelligence & Machine Learning (AI & ML)">Artificial Intelligence & Machine Learning (AI & ML)</option>
+            <option value="Electronics & Communication Engineering (ECE)">Electronics & Communication Engineering (ECE)</option>
+            <option value="Electrical & Electronics Engineering (EEE)">Electrical & Electronics Engineering (EEE)</option>
+            <option value="Mechanical Engineering (MECH)">Mechanical Engineering (MECH)</option>
+            <option value="Civil Engineering (CIVIL)">Civil Engineering (CIVIL)</option>
+            <option value="Biotechnology (BT)">Biotechnology (BT)</option>
+            <option value="Biomedical Engineering (BME)">Biomedical Engineering (BME)</option>
+            <option value="Mechatronics Engineering (MCT)">Mechatronics Engineering (MCT)</option>
+            <option value="Automobile Engineering (AUTO)">Automobile Engineering (AUTO)</option>
+            <option value="Aeronautical Engineering (AERO)">Aeronautical Engineering (AERO)</option>
+            <option value="Chemical Engineering (CHEM)">Chemical Engineering (CHEM)</option>
+            <option value="Food Technology (FT)">Food Technology (FT)</option>
+            <option value="Cyber Security (CS)">Cyber Security (CS)</option>
+            <option value="Master of Business Administration (MBA)">Master of Business Administration (MBA)</option>
+            <option value="Master of Computer Applications (MCA)">Master of Computer Applications (MCA)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="reg-batch">Batch *</label>
+            <select id="reg-batch" class="form-control" required>
+              <option value="2025">Batch 2025</option>
+              <option value="2026">Batch 2026</option>
+              <option value="2027">Batch 2027</option>
+              <option value="2028">Batch 2028</option>
+              <option value="2029">Batch 2029</option>
+              <option value="2024">Batch 2024</option>
+              <option value="2023">Batch 2023</option>
+              <option value="2022">Batch 2022</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-year">Academic Year *</label>
+            <select id="reg-year" class="form-control" required>
+              <option value="1st Year (Semester 1 & 2)">1st Year (Semester 1 & 2)</option>
+              <option value="2nd Year (Semester 3 & 4)">2nd Year (Semester 3 & 4)</option>
+              <option value="3rd Year (Semester 5 & 6)">3rd Year (Semester 5 & 6)</option>
+              <option value="4th Year (Semester 7 & 8)">4th Year (Semester 7 & 8)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Create Password *</label>
+          <div class="password-input-wrap">
+            <input type="password" id="reg-password" class="form-control" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password" />
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" title="Toggle password visibility" aria-label="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="reg-submit-btn" class="btn btn-primary btn-lg" style="width:100%; margin-top:8px;">
+          Complete Registration &rarr;
+        </button>
+      </form>
+
+      <div class="text-center" style="margin-top: 24px; font-size:0.9rem;">
+        Already registered? <a href="/login" style="font-weight:700;">Sign in to your account</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/food-cursor.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    function togglePasswordVisibility(fieldId, btn) {
+      const field = document.getElementById(fieldId);
+      if (!field) return;
+      if (field.type === 'password') {
+        field.type = 'text';
+        btn.textContent = '🔒';
+      } else {
+        field.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    // Load registration options dynamically from server
+    async function loadRegistrationOptions() {
+      try {
+        const res = await API.get('/api/auth/registration-options');
+        if (res.success) {
+          if (res.departments && res.departments.length > 0) {
+            const deptSelect = document.getElementById('reg-department');
+            const currentVal = deptSelect.value;
+            deptSelect.innerHTML = '<option value="">-- Select Your Department --</option>' +
+              res.departments.map(d => `<option value="${d}">${d}</option>`).join('');
+            if (currentVal) deptSelect.value = currentVal;
+          }
+
+          if (res.batches && res.batches.length > 0) {
+            const batchSelect = document.getElementById('reg-batch');
+            const currentVal = batchSelect.value;
+            batchSelect.innerHTML = res.batches.map(b => `<option value="${b}">Batch ${b}</option>`).join('');
+            if (currentVal && res.batches.includes(currentVal)) {
+              batchSelect.value = currentVal;
+            } else if (res.batches.includes('2025')) {
+              batchSelect.value = '2025';
+            }
+          }
+
+          if (res.academic_years && res.academic_years.length > 0) {
+            const yearSelect = document.getElementById('reg-year');
+            const currentVal = yearSelect.value;
+            yearSelect.innerHTML = res.academic_years.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (currentVal) yearSelect.value = currentVal;
+          }
+        }
+      } catch (err) {
+        console.warn('Using pre-rendered fallback options for registration.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRegistrationOptions);
+
+    async function submitRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value.trim();
+      const student_id = document.getElementById('reg-student-id').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const department = document.getElementById('reg-department').value.trim();
+      const batch = document.getElementById('reg-batch').value.trim();
+      const year = document.getElementById('reg-year').value.trim();
+      const btn = document.getElementById('reg-submit-btn');
+
+      if (!department) {
+        showToast('Please select your department.', 'warning');
+        document.getElementById('reg-department').focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+
+      try {
+        await Auth.register({
+          full_name: name,
+          email: email,
+          password: password,
+          student_id: student_id,
+          phone: phone,
+          department: department,
+          batch: batch,
+          year: year
+        });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Complete Registration &rarr;';
+      }
+    }
+  </script>
+</body>
+</html>
