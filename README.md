@@ -1,5 +1,9 @@
 # REC CANTEEN CONNECT
 ### Smart Multi-Canteen Pre-Ordering, Queue Management, Inventory & Relational DBMS System
+
+**Live Website (Student Portal):** https://rec-canteen-web-production.up.railway.app  
+**Admin Portal:** https://rec-canteen-web-production.up.railway.app/admin/login
+
 **Rajalakshmi Engineering College (REC), Chennai**  
 *An Autonomous Institution | Affiliated to Anna University*  
 *Department of Computer Science & Design (CSD)*  
