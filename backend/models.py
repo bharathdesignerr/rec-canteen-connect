@@ -7,6 +7,26 @@ from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
+DEFAULT_FOOD_IMAGE = "/images/food/default.jpg"
+
+
+def normalize_image_url(raw_url, fallback=DEFAULT_FOOD_IMAGE):
+    """Normalize relative/absolute image paths consistently across listings, cart, and orders."""
+    if not raw_url:
+        return fallback
+    val = str(raw_url).strip().replace("\\", "/")
+    if not val or val.lower() in ("none", "null", "undefined"):
+        return fallback
+    if val.startswith(("http://", "https://", "data:")):
+        return val
+    if val.startswith("./"):
+        val = val[2:]
+    if val.startswith("frontend/"):
+        val = val[len("frontend/"):]
+    elif val.startswith("/frontend/"):
+        val = val[len("/frontend/"):]
+    return val if val.startswith("/") else f"/{val}"
+
 class Role(Base):
     __tablename__ = "roles"
 
@@ -183,7 +203,7 @@ class Product(Base):
             "discount_price": float(self.discount_price) if self.discount_price else None,
             "effective_price": effective_price,
             "is_veg": self.is_veg,
-            "image_url": self.image_url,
+            "image_url": normalize_image_url(self.image_url),
             "prep_time_minutes": self.prep_time_minutes,
             "is_active": self.is_active,
             "stock": stock,
@@ -295,7 +315,7 @@ class CartItem(Base):
             "product_id": self.product_id,
             "name": self.product.name if self.product else "Unknown",
             "price": price,
-            "image_url": self.product.image_url if (self.product and self.product.image_url) else "/images/food/default.jpg",
+            "image_url": normalize_image_url(self.product.image_url if self.product else None),
             "canteen_id": self.product.canteen_id if self.product else None,
             "canteen_name": self.product.canteen.name if (self.product and self.product.canteen) else "Campus Outlet",
             "is_veg": self.product.is_veg if self.product else True,
@@ -378,9 +398,7 @@ class OrderItem(Base):
     product = relationship("Product", foreign_keys=[product_id])
 
     def to_dict(self):
-        img_url = "/images/food/default.jpg"
-        if self.product and self.product.image_url:
-            img_url = self.product.image_url
+        img_url = normalize_image_url(self.product.image_url if self.product else None)
         return {
             "id": self.id,
             "product_id": self.product_id,

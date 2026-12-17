@@ -363,6 +363,14 @@ const StudentApp = {
     try {
       const res = await API.get('/api/products/featured');
       if (res.success && res.products) {
+        // Store featured products in memory cache so Add to Cart always has full details & image_url
+        const existingIds = new Set((this.allProducts || []).map(p => p.id));
+        if (!Array.isArray(this.allProducts)) this.allProducts = [];
+        res.products.forEach(p => {
+          if (!existingIds.has(p.id)) {
+            this.allProducts.push(p);
+          }
+        });
         el.innerHTML = res.products.map(p => this.renderProductCardHtml(p)).join('');
       }
     } catch (e) {
@@ -456,10 +464,14 @@ const StudentApp = {
       `;
     }
 
+    const productImage = (typeof Cart !== 'undefined' && typeof Cart.resolveImageUrl === 'function')
+      ? Cart.resolveImageUrl(p)
+      : (p.image_url || p.image_path || p.image || '/images/food/default.jpg');
+
     return `
       <div class="product-card" id="product-card-${p.id}">
         <div class="product-thumb-wrap">
-          <img src="${p.image_url || '/images/food/default.jpg'}" alt="${p.name}" loading="lazy" />
+          <img src="${productImage}" alt="${p.name}" loading="lazy" onerror="this.onerror=null; this.src='/images/food/default.jpg';" />
           <div class="diet-tag-floating">
             <span class="diet-indicator ${p.is_veg ? 'veg' : 'non-veg'}"></span>
           </div>
@@ -488,14 +500,17 @@ const StudentApp = {
     }
     const p = (this.allProducts || []).find(x => x.id === productId);
     if (p) {
+      const resolvedImg = (typeof Cart !== 'undefined' && typeof Cart.resolveImageUrl === 'function')
+        ? Cart.resolveImageUrl(p)
+        : (p.image_url || p.image_path || p.image || '/images/food/default.jpg');
       await Cart.addItem({
         id: p.id,
         product_id: p.id,
         name: p.name,
         price: parseFloat(p.discount_price || p.price) || 0,
-        image_url: p.image_url || '/images/food/default.jpg',
+        image_url: resolvedImg,
         canteen_id: p.canteen_id || this.activeCanteenId,
-        canteen_name: p.canteen_name || (document.getElementById('canteen-name')?.textContent || 'Campus Outlet'),
+        canteen_name: p.canteen_name || (document.getElementById('menu-canteen-name')?.textContent || document.getElementById('canteen-name')?.textContent || 'Campus Outlet'),
         stock_quantity: p.stock ?? 50
       }, 1, btn);
     } else {

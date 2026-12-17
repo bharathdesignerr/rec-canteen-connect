@@ -122,7 +122,7 @@
       itemsContainer.innerHTML = cart.items.map(item => `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid var(--rec-border);">
           <div style="display:flex; align-items:center; gap:14px;">
-            <img src="${item.image_url || '/images/food/default.jpg'}" alt="${item.name}" style="width:58px; height:58px; border-radius:8px; object-fit:cover; border:1px solid var(--rec-border);" onerror="this.src='/images/food/default.jpg'" />
+            <img src="${Cart.resolveImageUrl(item)}" alt="${item.name}" style="width:58px; height:58px; border-radius:8px; object-fit:cover; border:1px solid var(--rec-border);" onerror="this.onerror=null; this.src='/images/food/default.jpg';" />
             <div>
               <h4 style="font-size:1rem; font-weight:700; color:var(--rec-text-primary); margin-bottom:2px;">${item.name}</h4>
               ${item.canteen_name ? `<div style="font-size:0.75rem; color:var(--rec-primary); font-weight:700;">🏫 ${item.canteen_name}</div>` : ''}

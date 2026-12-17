@@ -5,6 +5,8 @@
 
 const Cart = {
   STORAGE_KEY: 'rec_canteen_cart',
+  FALLBACK_IMAGE: '/images/food/default.jpg',
+  _productCache: {},
 
   data: {
     canteen_id: null,
@@ -13,6 +15,126 @@ const Cart = {
     subtotal: 0,
     grand_total: 0,
     items: []
+  },
+
+  isFallbackImage(url) {
+    if (!url || typeof url !== 'string') return true;
+    const trimmed = url.trim().toLowerCase();
+    return !trimmed || trimmed === 'null' || trimmed === 'undefined' || trimmed === 'none' || trimmed.endsWith('/images/food/default.jpg') || trimmed === 'default.jpg';
+  },
+
+  resolveImageUrl(source) {
+    let raw = '';
+    if (source && typeof source === 'object') {
+      raw = source.image_url || source.image_path || source.image || source.img || source.thumbnail || '';
+    } else if (typeof source === 'string') {
+      raw = source;
+    }
+
+    raw = String(raw || '').trim().replace(/\\/g, '/');
+    if (!raw || raw.toLowerCase() === 'null' || raw.toLowerCase() === 'undefined' || raw.toLowerCase() === 'none') {
+      return this.FALLBACK_IMAGE;
+    }
+
+    if (/^(https?:\/\/|data:)/i.test(raw)) {
+      return raw;
+    }
+
+    if (raw.startsWith('./')) {
+      raw = raw.slice(2);
+    }
+    if (raw.startsWith('frontend/')) {
+      raw = raw.slice('frontend/'.length);
+    } else if (raw.startsWith('/frontend/')) {
+      raw = raw.slice('/frontend/'.length);
+    }
+
+    return raw.startsWith('/') ? raw : `/${raw}`;
+  },
+
+  async lookupProduct(prodId) {
+    const id = parseInt(prodId);
+    if (!id) return null;
+
+    if (this._productCache[id]) {
+      return this._productCache[id];
+    }
+
+    let found = null;
+    if (typeof StudentApp !== 'undefined' && Array.isArray(StudentApp.allProducts)) {
+      found = StudentApp.allProducts.find(p => p.id === id);
+    }
+    if (!found && typeof ShowcaseApp !== 'undefined' && Array.isArray(ShowcaseApp.products)) {
+      found = ShowcaseApp.products.find(p => p.id === id);
+    }
+    if (!found && typeof API !== 'undefined') {
+      try {
+        const res = await API.get('/api/products/' + id);
+        if (res && res.success && res.product) {
+          found = res.product;
+        }
+      } catch (e) {
+        try {
+          const allRes = await API.get('/api/products');
+          if (allRes && allRes.success && Array.isArray(allRes.products)) {
+            allRes.products.forEach(p => { this._productCache[p.id] = p; });
+            found = this._productCache[id] || null;
+          }
+        } catch (err2) {
+          console.warn('Could not fetch product details for #' + id, err2);
+        }
+      }
+    }
+
+    if (found) {
+      this._productCache[id] = found;
+    }
+    return found;
+  },
+
+  async hydrateMissingImages() {
+    if (!this.data || !Array.isArray(this.data.items) || this.data.items.length === 0) return false;
+
+    let changed = false;
+    await Promise.all(this.data.items.map(async item => {
+      const normalized = this.resolveImageUrl(item);
+      if (item.image_url !== normalized) {
+        item.image_url = normalized;
+        changed = true;
+      }
+
+      const pid = parseInt(item.product_id || item.id);
+      const needsHydration = this.isFallbackImage(item.image_url) || !item.name || item.name.startsWith('Product #');
+      if (needsHydration && pid) {
+        const prod = await this.lookupProduct(pid);
+        if (prod) {
+          const realImg = this.resolveImageUrl(prod);
+          if (!this.isFallbackImage(realImg) && item.image_url !== realImg) {
+            item.image_url = realImg;
+            changed = true;
+          }
+          if ((!item.name || item.name.startsWith('Product #')) && prod.name) {
+            item.name = prod.name;
+            changed = true;
+          }
+          if ((!item.canteen_name || item.canteen_name === 'Campus Outlet') && prod.canteen_name) {
+            item.canteen_name = prod.canteen_name;
+            changed = true;
+          }
+          if (!item.canteen_id && prod.canteen_id) {
+            item.canteen_id = prod.canteen_id;
+            changed = true;
+          }
+        }
+      }
+    }));
+
+    if (changed) {
+      try {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+      } catch (e) {}
+    }
+    return changed;
   },
 
   recalculateTotals() {
@@ -27,6 +149,7 @@ const Cart = {
       const qty = Math.max(1, parseInt(item.quantity) || 1);
       const price = parseFloat(item.price) || 0;
       item.quantity = qty;
+      item.image_url = this.resolveImageUrl(item);
       item.subtotal = Math.round(price * qty * 100) / 100;
       totalItems += qty;
       subtotal += item.subtotal;
@@ -106,7 +229,7 @@ const Cart = {
                 id: ci.product_id,
                 product_id: ci.product_id,
                 name: ci.name || ci.product_name,
-                image_url: ci.image_url || '/images/food/default.jpg',
+                image_url: this.resolveImageUrl(ci),
                 price: parseFloat(ci.price || ci.unit_price) || 0,
                 quantity: ci.quantity,
                 subtotal: ci.subtotal,
@@ -136,6 +259,7 @@ const Cart = {
       }
     }
 
+    await this.hydrateMissingImages();
     this.recalculateTotals();
     this.updateBadge();
     this.renderDrawer();
@@ -173,7 +297,7 @@ const Cart = {
         id: productOrId.id || productOrId.product_id,
         product_id: productOrId.id || productOrId.product_id,
         name: productOrId.name || 'Delicious Dish',
-        image_url: productOrId.image_url || '/images/food/default.jpg',
+        image_url: this.resolveImageUrl(productOrId),
         price: parseFloat(productOrId.discount_price || productOrId.price) || 0,
         canteen_id: productOrId.canteen_id || null,
         canteen_name: productOrId.canteen_name || 'Campus Outlet',
@@ -182,29 +306,12 @@ const Cart = {
     } else {
       // Numeric ID passed
       const prodId = parseInt(productOrId);
-      // Check if item already exists in local cart
+      // Check if item already exists in local cart with genuine product details & image
       const existing = this.data.items.find(i => i.id === prodId || i.product_id === prodId);
-      if (existing) {
-        itemObj = { ...existing };
+      if (existing && !this.isFallbackImage(existing.image_url) && existing.name && !existing.name.startsWith('Product #')) {
+        itemObj = { ...existing, image_url: this.resolveImageUrl(existing) };
       } else {
-        // Look up authentic product from in-memory cache or database API
-        let found = null;
-        if (typeof StudentApp !== 'undefined' && Array.isArray(StudentApp.allProducts)) {
-          found = StudentApp.allProducts.find(p => p.id === prodId);
-        }
-        if (!found && typeof ShowcaseApp !== 'undefined' && Array.isArray(ShowcaseApp.products)) {
-          found = ShowcaseApp.products.find(p => p.id === prodId);
-        }
-        if (!found && typeof API !== 'undefined') {
-          try {
-            const res = await API.get('/api/products/' + prodId);
-            if (res && res.success && res.product) {
-              found = res.product;
-            }
-          } catch (e) {
-            console.warn('Could not fetch product details for #' + prodId, e);
-          }
-        }
+        const found = await this.lookupProduct(prodId);
 
         if (found) {
           const stock = found.stock ?? found.stock_quantity ?? 50;
@@ -216,12 +323,14 @@ const Cart = {
             id: found.id,
             product_id: found.id,
             name: found.name,
-            image_url: found.image_url || '/images/food/default.jpg',
+            image_url: this.resolveImageUrl(found),
             price: parseFloat(found.discount_price || found.price) || 0,
             canteen_id: found.canteen_id || null,
             canteen_name: found.canteen_name || (found.canteen ? found.canteen.name : 'Campus Outlet'),
             stock_quantity: stock
           };
+        } else if (existing) {
+          itemObj = { ...existing, image_url: this.resolveImageUrl(existing) };
         } else {
           showToast(`Product #${prodId} is currently unavailable.`, 'warning');
           return;
@@ -247,8 +356,12 @@ const Cart = {
 
       existing.quantity = newQty;
       existing.subtotal = Math.round(existing.quantity * existing.price * 100) / 100;
-      if (itemObj.name) existing.name = itemObj.name;
-      if (itemObj.image_url) existing.image_url = itemObj.image_url;
+      if (itemObj.name && !itemObj.name.startsWith('Product #')) existing.name = itemObj.name;
+      if (itemObj.image_url && !this.isFallbackImage(itemObj.image_url)) {
+        existing.image_url = itemObj.image_url;
+      } else if (!existing.image_url) {
+        existing.image_url = this.resolveImageUrl(itemObj);
+      }
       if (itemObj.canteen_name) existing.canteen_name = itemObj.canteen_name;
     } else {
       itemObj.quantity = qtyToAdd;
@@ -488,9 +601,11 @@ const Cart = {
       const itemPrice = typeof formatINR === 'function' ? formatINR(item.price) : `₹${item.price.toFixed(2)}`;
       const itemId = item.id || item.product_id;
 
+      const itemImgUrl = this.resolveImageUrl(item);
+
       return `
         <div class="cart-item-row" style="display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--rec-border, #E2E8F0);">
-          <img src="${item.image_url || '/images/food/default.jpg'}" alt="${item.name}" class="cart-item-thumb" style="width:58px; height:58px; border-radius:10px; object-fit:cover; border:1px solid var(--rec-border, #E2E8F0);" />
+          <img src="${itemImgUrl}" alt="${item.name}" class="cart-item-thumb" style="width:58px; height:58px; border-radius:10px; object-fit:cover; border:1px solid var(--rec-border, #E2E8F0);" onerror="this.onerror=null; this.src='/images/food/default.jpg';" />
           
           <div class="cart-item-info" style="flex:1; min-width:0;">
             <div class="cart-item-name" style="font-weight:700; color:var(--rec-text-primary); font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.name}">${item.name}</div>
